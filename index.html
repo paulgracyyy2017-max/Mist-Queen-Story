@@ -4,304 +4,453 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MIST QUEEN V3</title>
-
+<title>MIST QUEEN</title>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{
- margin:0;
- background:#18234a;
- color:white;
- font-family:Arial,sans-serif;
- overflow-x:hidden;
- touch-action:pan-y;
+ margin:0;background:#090d20;color:white;
+ font-family:Arial,Helvetica,sans-serif;
+ overflow-x:hidden;touch-action:manipulation
 }
 button{
- border:0;
- border-radius:13px;
- padding:12px;
- font-weight:bold;
- font-size:14px;
- cursor:pointer;
- color:white;
- background:linear-gradient(135deg,#8d5cff,#4934b7);
- box-shadow:0 4px 0 #302078;
+ border:0;border-radius:12px;padding:13px 20px;
+ font-weight:900;font-size:15px;color:white;
+ background:linear-gradient(135deg,#9b4dff,#ed4bb5);
+ box-shadow:0 4px 0 #53268e;cursor:pointer
 }
 button:active{transform:translateY(3px);box-shadow:none}
-#game{max-width:950px;margin:auto;padding:8px}
-header{
- display:flex;justify-content:space-between;align-items:center;
- padding:8px;gap:8px;flex-wrap:wrap
+#app{max-width:1100px;margin:auto;padding:12px}
+header{text-align:center;padding:8px}
+header h1{
+ margin:4px 0;font-size:clamp(30px,8vw,54px);
+ letter-spacing:5px;color:#f3caff;
+ text-shadow:0 0 12px #a34dff,0 0 25px #ec4db5
 }
-.logo{font-size:24px;font-weight:1000;color:#ffe47a;text-shadow:2px 3px #713da4}
-#levelName{font-weight:bold;color:#aeeeff}
-#stats{
- display:grid;grid-template-columns:repeat(5,1fr);gap:5px;
- margin:7px 0
+header p{margin:4px;color:#bfc9ff;font-size:12px;letter-spacing:3px}
+#hud{
+ display:flex;justify-content:space-between;gap:8px;
+ flex-wrap:wrap;margin:8px 0
 }
 .stat{
- background:#ffffff20;border:1px solid #ffffff50;
- padding:7px 3px;border-radius:10px;text-align:center;
- font-size:11px;font-weight:bold
+ flex:1;min-width:90px;background:#171d3b;
+ border:1px solid #444c80;border-radius:10px;padding:8px;
+ font-size:12px;text-align:center
 }
-.stat span{display:block;font-size:17px;margin-top:3px}
-.bar{height:5px;background:#ffffff40;border-radius:10px;margin-top:5px;overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:#65f5a1}
-canvas{
- display:block;width:100%;height:auto;
- border:3px solid white;border-radius:15px;
- background:#83d9ff;
- box-shadow:0 8px 25px #0005;
+.bar{height:8px;background:#343955;border-radius:8px;margin-top:5px;overflow:hidden}
+.fill{height:100%;width:100%;background:#ff5688;border-radius:8px}
+#mistFill{background:#53d9ff}
+#trustFill{background:#c28bff}
+#gameWrap{
+ position:relative;width:100%;border:2px solid #8e64da;
+ border-radius:14px;overflow:hidden;background:#111a37;
+ box-shadow:0 0 24px #6334b866
 }
+#gameCanvas{display:block;width:100%;height:auto;aspect-ratio:900/500}
 #story{
- position:absolute;inset:0;background:#101638dd;
+ position:absolute;inset:0;background:#090d20ed;
  display:flex;align-items:center;justify-content:center;
- padding:15px;z-index:10
+ padding:14px;text-align:center
 }
-#storyCard{
- width:min(550px,100%);background:linear-gradient(145deg,#fff1c9,#e6b5ff);
- color:#38245e;border:5px solid white;border-radius:22px;
- padding:12px;box-shadow:0 10px 40px #0008;text-align:center
+.storyCard{
+ width:min(600px,100%);background:#151d42;
+ border:2px solid #b77aff;border-radius:18px;
+ padding:14px;box-shadow:0 0 25px #a34dff77
 }
-#storyCanvas{border:3px solid white;border-radius:13px;width:100%;height:auto}
-#storyTitle{font-size:21px;font-weight:1000;margin:10px}
-#dialogue{
- background:white;padding:13px;border-radius:12px;
- font-size:15px;line-height:1.5;min-height:65px
+#storyCanvas{
+ display:block;width:100%;max-height:230px;
+ aspect-ratio:2/1;border-radius:12px;background:#27305c;
+ margin-bottom:10px
 }
-#storyButton{width:100%;margin-top:12px;background:#7c45d7}
-#controls{
- display:grid;grid-template-columns:repeat(6,1fr);gap:7px;
- margin-top:12px
-}
-.control{
- min-height:65px;font-size:20px;
- background:linear-gradient(145deg,#64c9f7,#3973ca);
- box-shadow:0 4px #20529b;
- user-select:none;touch-action:none
-}
-.control small{display:block;font-size:10px}
-#attack{background:linear-gradient(145deg,#ffbd60,#ed6c30);box-shadow:0 4px #a94320}
-#mist{background:linear-gradient(145deg,#d69aff,#7945cf);box-shadow:0 4px #48278c}
-#inventory{
- margin-top:12px;background:#ffffff18;
- border:1px solid #ffffff45;border-radius:12px;padding:10px
-}
-#inventory button{margin:4px}
-#message{text-align:center;min-height:25px;color:#ffe987;font-weight:bold;font-size:13px;margin:8px}
-#overlay{
- position:fixed;inset:0;background:#111a3beF;z-index:20;
- display:none;align-items:center;justify-content:center;padding:15px
+#storyTitle{font-size:clamp(18px,4vw,26px);color:#f6caff;margin:8px}
+#dialogue{font-size:14px;line-height:1.55;color:#e0e5ff;white-space:pre-line;margin:10px 0 16px}
+#start,#ending,#gameOver{
+ position:fixed;inset:0;z-index:10;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(#090d20eF,#101637f5);
+ padding:18px;text-align:center
 }
 .panel{
- max-width:480px;width:100%;background:linear-gradient(145deg,#fff0c8,#cba6ff);
- color:#38245e;border:5px solid white;border-radius:22px;
- padding:23px;text-align:center
+ width:min(520px,100%);padding:24px 18px;
+ border:2px solid #a86dff;border-radius:20px;
+ background:linear-gradient(145deg,#202957,#11152e);
+ box-shadow:0 0 35px #984bff66
 }
-.panel h1{font-size:35px;color:#763bb8}
-.panel button{width:100%;margin:6px}
-#start{
- position:fixed;inset:0;z-index:30;
- background:linear-gradient(#53c8ff,#b4e9ff 48%,#61ba70 49%,#327c50);
- display:flex;align-items:center;justify-content:center;padding:15px
+.panel h2{font-size:34px;color:#f4caff;margin:5px}
+.panel p{line-height:1.6;color:#d6dcff;font-size:14px}
+#controls{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin:12px 0;flex-wrap:wrap
 }
-.startcard{
- max-width:480px;width:100%;background:#ffffffdf;color:#49316e;
- border:5px solid white;border-radius:25px;text-align:center;padding:25px;
- box-shadow:0 10px 40px #263a6480
+.controlGroup{display:flex;gap:8px}
+.control{
+ min-width:58px;min-height:54px;font-size:20px;
+ background:linear-gradient(145deg,#354b91,#202c60);
+ border:1px solid #829aff;box-shadow:0 4px 0 #111b45;
+ touch-action:none;user-select:none
 }
-.startcard h1{font-size:clamp(36px,10vw,65px);margin:5px;color:#7544d6;text-shadow:2px 3px #f6d879}
-.startcard p{line-height:1.6}
-.startcard button{width:100%;margin-top:10px}
-#bagToggle{background:#e6a841;box-shadow:0 4px #9b6323}
-@media(max-width:480px){
- #game{padding:5px}
- .logo{font-size:19px}
- #stats{gap:3px}
- .stat{font-size:9px;padding:5px 1px}
- .stat span{font-size:14px}
- #controls{gap:5px}
- .control{min-height:60px;font-size:17px;padding:7px 2px}
+.control.attack{background:linear-gradient(145deg,#e65a87,#8e275d)}
+.control.mist{background:linear-gradient(145deg,#20b9d5,#245dba)}
+#hint{text-align:center;font-size:11px;color:#aeb9e9;margin:6px}
+#inventory{
+ background:#151d3b;border:1px solid #4d568e;
+ border-radius:10px;padding:10px;margin:8px 0;
+ font-size:12px;color:#d9e2ff
+}
+#levelText{text-align:center;color:#f1d0ff;font-weight:bold;margin:7px}
+@media(max-width:500px){
+ #app{padding:7px}
+ .control{min-width:53px;min-height:52px;padding:8px}
+ .storyCard{padding:10px}
+ #dialogue{font-size:12px}
 }
 </style>
 </head>
-
 <body>
+<div id="app">
+ <header>
+  <h1>MIST QUEEN</h1>
+  <p>RISE FROM THE MIST • CLAIM YOUR DESTINY</p>
+ </header>
+
+ <div id="hud">
+  <div class="stat">❤️ HEALTH
+   <div class="bar"><div id="hpFill" class="fill"></div></div>
+   <span id="hpText">100 / 100</span>
+  </div>
+  <div class="stat">💧 MIST
+   <div class="bar"><div id="mistFill" class="fill"></div></div>
+   <span id="mistText">100 / 100</span>
+  </div>
+  <div class="stat">💜 TRUST
+   <div class="bar"><div id="trustFill" class="fill"></div></div>
+   <span id="trustText">50</span>
+  </div>
+  <div class="stat">🪙 GOLD<br><strong id="goldText">0</strong></div>
+ </div>
+
+ <div id="levelText">LEVEL 1 — THE FORGOTTEN FOREST</div>
+
+ <div id="gameWrap">
+  <canvas id="gameCanvas" width="900" height="500"></canvas>
+
+  <div id="story">
+   <div class="storyCard">
+    <canvas id="storyCanvas" width="600" height="300"></canvas>
+    <div id="storyTitle">LEVEL 1</div>
+    <div id="dialogue"></div>
+    <button id="storyButton">ENTER LEVEL ➜</button>
+   </div>
+  </div>
+ </div>
+
+ <div id="controls">
+  <div class="controlGroup">
+   <button class="control" id="leftBtn">◀</button>
+   <button class="control" id="rightBtn">▶</button>
+   <button class="control" id="jumpBtn">⬆</button>
+  </div>
+  <div class="controlGroup">
+   <button class="control attack" id="attackBtn">⚔</button>
+   <button class="control mist" id="mistBtn">✦</button>
+  </div>
+ </div>
+ <div id="hint">Move with ◀ ▶ · Jump with ⬆ · Attack with ⚔ · Use mist with ✦</div>
+
+ <div id="inventory">🎒 INVENTORY: <span id="items">Moon Crystal</span></div>
+</div>
 
 <div id="start">
- <div class="startcard">
-  <h1>MIST QUEEN</h1>
-  <div style="font-size:65px">👸🏻🌈🐉</div>
-  <h2>THE RISE OF KAEL</h2>
-  <p>A magical kingdom. An ancient power. A young girl destined to become the Mist Queen.</p>
-  <p>Explore beautiful kingdoms, fight monsters, make friends and decide the fate of the world.</p>
-  <button onclick="newGame()">✨ START ADVENTURE</button>
-  <button onclick="continueGame()" id="continueBtn">CONTINUE GAME</button>
+ <div class="panel">
+  <h2>MIST QUEEN</h2>
+  <p>A kingdom has fallen beneath an endless mist. A young warrior must discover her hidden power, face the creatures of the darkness, and uncover the truth about her bloodline.</p>
+  <p><strong>Twenty levels. One destiny. Three possible endings.</strong></p>
+  <button id="startButton">BEGIN YOUR JOURNEY</button>
  </div>
 </div>
 
-<div id="game">
-<header>
- <div class="logo">👑 MIST QUEEN</div>
- <div id="levelName">LEVEL 1</div>
- <button id="bagToggle" onclick="toggleBag()">🎒 BAG</button>
-</header>
-
-<div id="stats">
- <div class="stat">❤️ HEALTH<span id="hp">100</span><div class="bar"><i id="hpbar"></i></div></div>
- <div class="stat">🌫️ MIST<span id="mp">30</span><div class="bar"><i id="mpbar"></i></div></div>
- <div class="stat">🤝 TRUST<span id="trust">3</span></div>
- <div class="stat">🪙 GOLD<span id="gold">20</span></div>
- <div class="stat">⚔️ LEVEL<span id="level">1</span></div>
-</div>
-
-<canvas id="world" width="900" height="500"></canvas>
-
-<div id="message">Explore the kingdom, Kael!</div>
-
-<div id="controls">
- <button class="control" id="left">⬅️<small>LEFT</small></button>
- <button class="control" id="right">➡️<small>RIGHT</small></button>
- <button class="control" id="jump">⬆️<small>JUMP</small></button>
- <button class="control" id="attack">⚔️<small>ATTACK</small></button>
- <button class="control" id="mist">🌫️<small>MIST</small></button>
- <button class="control" onclick="pauseGame()">⏸️<small>PAUSE</small></button>
-</div>
-
-<div id="inventory" hidden>
- <b>🎒 KAEL'S BAG</b>
- <div id="items"></div>
-</div>
-</div>
-
-<div id="story" hidden>
- <div id="storyCard">
-  <canvas id="storyCanvas" width="600" height="300"></canvas>
-  <div id="storyTitle"></div>
-  <div id="dialogue"></div>
-  <button id="storyButton" onclick="storyNext()">CONTINUE ➜</button>
+<div id="gameOver" hidden>
+ <div class="panel">
+  <h2>YOU HAVE FALLEN</h2>
+  <p>The mist has swallowed the battlefield. But your story is not over.</p>
+  <button id="retryButton">TRY AGAIN</button>
  </div>
 </div>
 
-<div id="overlay">
- <div class="panel" id="panel"></div>
+<div id="ending" hidden>
+ <div class="panel">
+  <h2 id="endingTitle">THE END</h2>
+  <p id="endingText"></p>
+  <button id="restartButton">PLAY AGAIN</button>
+ </div>
 </div>
 
 <script>
-const canvas=document.getElementById("world");
-const ctx=canvas.getContext("2d");
-const sc=document.getElementById("storyCanvas");
-const sx=sc.getContext("2d");
+"use strict";
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
+const canvas = $("gameCanvas");
+const ctx = canvas.getContext("2d");
+const storyCanvas = $("storyCanvas");
+const sx = storyCanvas.getContext("2d");
 
-const levels=[
- ["The Little Village","🌸","mother","Welcome home, Kael! Your mother smiles as you return from the forest.","My child, there is something special about you. I have seen the mist following you."],
- ["The Mist Attack","🏡","monster","Suddenly, strange creatures emerge from the mist and attack the village!","MOTHER: KAEL! RUN! The creatures are coming!"],
- ["The Dragon's Secret","🐉","dragon","A magnificent dragon lands before Kael in the enchanted forest.","DRAGON: You carry the blood of the First Queen. Your destiny has awakened."],
- ["The Purple Castle","🏰","guard","Kael arrives at the royal castle, where the king's guards are waiting.","GUARD: Nobody enters the royal castle without permission!"],
- ["The Golden Market","🏮","merchant","Kael discovers a colourful market filled with magical treasures.","MERCHANT: Young lady, I have something that may help your journey."],
- ["The Whispering Woods","🌳","wolf","A mysterious wolf watches Kael between the ancient trees.","WOLF: The forest remembers the First Queen. Will you listen?"],
- ["The Frozen Mountain","❄️","ice","Snow covers the mountain as a powerful ice monster appears.","ICE MONSTER: No one crosses my mountain!"],
- ["The Crystal River","💎","spirit","A glowing river reveals a beautiful water spirit.","SPIRIT: The river will help you if your heart is pure."],
- ["The Hidden Temple","🛕","guardian","Ancient doors open inside a forgotten temple.","GUARDIAN: Only the worthy may claim the ancient crown."],
- ["The Shadow Knights","⚔️","knight","Dark-armoured knights surround Kael in a field of flowers.","KNIGHT: The Sovereign has ordered your capture!"],
- ["The Lost Kingdom","🌈","princess","Kael finds an abandoned kingdom filled with magical flowers.","PRINCESS: Please help us. Our kingdom has lost its magic."],
- ["The Burning Bridge","🔥","monster","Flames cover an ancient bridge. A monster guards the other side.","MONSTER: You shall never pass!"],
- ["The Dragon's Trial","🐲","dragon","The great dragon returns and challenges Kael.","DRAGON: Show me that you are worthy of the Mist Crown!"],
- ["The Silver Palace","🏛️","queen","Kael enters a palace filled with silver pillars and beautiful gardens.","QUEEN ILVANE: So, the little Mist Queen has finally arrived."],
- ["The Stormheart","💠","spirit","The legendary Stormheart floats inside a chamber of light.","VOICE: Choose carefully. The power of this heart can change the world."],
- ["The Drowned Islands","🌊","monster","After the Stormheart awakens, rain floods the beautiful islands.","CHILD: Mist Queen! Please save our home!"],
- ["The Pirate Fleet","⛵","pirate","An enormous pirate fleet arrives on the horizon.","ADMIRAL ROOK: Surrender the Stormheart!"],
- ["The Ancient Prophecy","📜","wizard","A wise wizard reveals the truth about the Mist Queens.","WIZARD: The greatest power is not magic. It is the trust of your people."],
- ["The Final Battle","👹","boss","The Sovereign unleashes her strongest guardian.","SOVEREIGN: This kingdom belongs to me!"],
- ["The Mist Queen","👑","queen","Kael stands before the final throne. The future of every kingdom depends on her.","KAEL: Today, I choose what kind of queen I will become."]
+const levels = [
+ ["The Forgotten Forest","A strange mist covers the ancient forest.","A mysterious voice whispers from the trees.","You awaken in a forest you do not recognise. Your memories are broken, but a strange power burns inside you.","A creature steps from the mist. You must survive."],
+ ["The Broken Bridge","A ruined bridge hangs above a deep ravine.","Something moves beneath the wooden planks.","You follow the narrow path towards the kingdom. The bridge is broken, and the mist is growing stronger.","There is no turning back."],
+ ["The Whispering Lake","A silver lake reflects a sky without stars.","A shadow rises from the water.","The lake remembers every soul that has crossed it. Your reflection looks different from the girl standing beside the water.","The lake's guardian attacks."],
+ ["The Moonlit Ruins","Ancient towers stand beneath a purple moon.","A forgotten warrior guards the ruins.","You discover symbols carved into the stone. They resemble the mark glowing on your hand.","The ruins will not surrender their secret easily."],
+ ["The Wolf Gate","Two enormous statues guard a stone gate.","A beast watches from the darkness.","Beyond this gate lies the old kingdom. The growl behind you tells you that the gate is not the only danger.","Prepare yourself."],
+ ["The Crystal Cavern","Blue crystals light a hidden underground world.","The ground begins to shake.","The crystals react to your presence. Their light enters your body, strengthening the mist within you.","A crystal beast emerges."],
+ ["The Silent Village","An empty village waits beneath falling snow.","A lonely bell rings in the distance.","Every door is open, but nobody is home. A child's voice calls your name from an empty house.","You are not alone."],
+ ["The Scarlet Garden","Red flowers bloom beneath a blood-red sky.","A poisonous guardian blocks your path.","The flowers release a strange perfume. Your memories return in flashes: a crown, a throne, and a promise.","The garden's keeper attacks."],
+ ["The Tower of Echoes","A tall tower disappears into the clouds.","A voice repeats your deepest fear.","You climb the tower and hear voices from your past. One voice sounds like someone you once loved.","The echo becomes a monster."],
+ ["The Frozen Crown","An ancient crown rests inside a frozen hall.","A guardian awakens beneath the ice.","The crown bears the same mark as your hand. You reach towards it, but the ice begins to crack.","The guardian will test your strength."],
+ ["The Ashen Road","Ash falls like rain across a ruined road.","A burning creature blocks the way.","You discover the remains of an army. Their banners carry the symbol of the Mist Queen.","The road is not safe."],
+ ["The Lost Library","Thousands of books fill a forgotten library.","A shadow moves between the shelves.","A book opens by itself. Its pages reveal that your power was hidden for a reason.","A guardian protects the final pages."],
+ ["The Shadow Marsh","Black water covers the marshland.","Something follows beneath the surface.","The mist whispers that your enemy knows your true name. The closer you get to the castle, the stronger the whispers become.","The marsh comes alive."],
+ ["The Fallen Cathedral","A broken cathedral stands beneath a storm.","A dark knight waits at the altar.","You find a painting of a queen holding a child. The child's face looks exactly like yours.","The knight draws its blade."],
+ ["The Moon Palace","Silver walls shine beneath the night sky.","The palace doors open by themselves.","You enter the palace where the first Mist Queen ruled. The truth is waiting behind its throne.","A royal guardian stands in your way."],
+ ["The Betrayer's Path","A narrow path winds through black mountains.","A familiar voice calls from ahead.","Someone you trusted may have betrayed the kingdom. You must decide whether your heart or your instincts will guide you.","A traitor's creature attacks."],
+ ["The Blood Moon","A red moon rises over the battlefield.","The sky tears open with dark energy.","Your power surges. You finally understand why the mist chose you, but the enemy is preparing its final attack.","Stand your ground."],
+ ["The Last Guardian","A giant gate blocks the road to the throne.","The final guardian refuses to move.","The kingdom is close. The guardian asks whether you seek power, revenge, or peace.","Your answer will shape the future."],
+ ["The Queen's Truth","A throne room glows with silver light.","A hidden memory returns.","You remember the night the kingdom fell. The truth is more painful than any enemy you have faced.","The final battle begins."],
+ ["The Final Mist","The world stands between light and darkness.","The fate of the kingdom rests in your hands.","You stand before the heart of the mist. Every battle has led to this moment. Your choices will decide the ending.","Defeat the darkness and claim your destiny."]
 ];
 
-const themes=[
- ["#78d7ff","#56b96c","#ffdf9c","#5dbe75"],
- ["#7bcfff","#8cd77d","#ffc7a0","#d77a68"],
- ["#a5e6ff","#38885c","#e6c5ff","#5b9a72"],
- ["#82cfff","#6dbd9a","#c9a0ff","#7754b7"],
- ["#ffe28d","#e9ae45","#fff0b5","#d58b36"],
- ["#8ae3c0","#31855d","#d0f2b4","#4eac75"],
- ["#a6ddff","#b9e3ff","#e7f5ff","#8bbce9"],
- ["#80dfff","#37b7a9","#b5f5ef","#319b9d"],
- ["#b8a3ff","#5c548f","#ffe8a3","#8271bd"],
- ["#ffb8a0","#5d668e","#ffd1a2","#a45a76"],
- ["#a2f0c7","#56a76e","#ffe6a8","#70b984"],
- ["#ffb37d","#d97b44","#ffe2a2","#bc6241"],
- ["#9ee7ff","#4d9e8c","#ffe1a0","#477c76"],
- ["#d9d0ff","#8d7fbc","#f8e9ff","#8871b8"],
- ["#93eaff","#4779c9","#c7f6ff","#579bd3"],
- ["#79d8ef","#3c9e9b","#d6f9e9","#4299a1"],
- ["#87d6ff","#4274a5","#ffe4ad","#548ab1"],
- ["#c2b2ff","#7762a7","#fff0ad","#8a70bd"],
- ["#ffb5ac","#815b88","#ffe0a5","#a65c69"],
- ["#d8b6ff","#8762c9","#ffe5a0","#9474c9"]
+const themes = [
+ ["#243c59","#8bd5c4"],["#33436b","#d4a9a4"],["#193e61","#67d5e8"],
+ ["#3e315d","#b99bfa"],["#2b3455","#a8b5d7"],["#153e5d","#62d9ff"],
+ ["#35445f","#d2e9ff"],["#5c2349","#ff8e9c"],["#292b59","#b8a3ff"],
+ ["#284b70","#bdeaff"],["#60334b","#ffb078"],["#263a62","#8bb5ff"],
+ ["#193d45","#79d6c3"],["#3c315c","#c9b4ff"],["#354d79","#e2e8ff"],
+ ["#52334d","#f59ab5"],["#632d50","#ff829b"],["#283e65","#b6d8ff"],
+ ["#3a315c","#d4b7ff"],["#34245f","#f4b4ff"]
 ];
 
-let G={};
-let keys={left:false,right:false};
-let running=false;
-let phase="intro";
-let storyMode="";
+const G = {
+ level:0,hp:100,mist:100,trust:50,gold:0,
+ x:100,y:0,vx:0,vy:0,onGround:true,
+ items:["Moon Crystal"],facing:1,
+ attackCooldown:0,mistCooldown:0,
+ invulnerable:0
+};
+
 let enemy=null;
 let particles=[];
-let frame=0;
+let running=false;
+let phase="intro";
 let lastTime=0;
+let enemyAttackTimer=0;
+let keys={left:false,right:false};
+let defeated=0;
 
-const fresh=()=>({
- level:0,hp:100,mist:30,trust:3,gold:20,
- inventory:["Healing Salve","Mist Vial"],
- x:100,y:0,vx:0,vy:0,onGround:true,
- facing:1,attacking:0,magic:0,
- defeated:0
-});
-
-function save(){
- try{localStorage.setItem("mistqueen_v3",JSON.stringify(G))}catch(e){}
-}
-function readSave(){
- try{
- let a=JSON.parse(localStorage.getItem("mistqueen_v3"));
- return a&&a.level>=0&&a.level<20?a:null;
- }catch(e){return null}
+function roundedRect(c,x,y,w,h,r,color){
+ c.fillStyle=color;
+ c.beginPath();
+ c.moveTo(x+r,y);c.lineTo(x+w-r,y);
+ c.quadraticCurveTo(x+w,y,x+w,y+r);
+ c.lineTo(x+w,y+h-r);
+ c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+ c.lineTo(x+r,y+h);
+ c.quadraticCurveTo(x,y+h,x,y+h-r);
+ c.lineTo(x,y+r);
+ c.quadraticCurveTo(x,y,x+r,y);
+ c.fill();
 }
 
-function newGame(){
- G=fresh();
- $("start").style.display="none";
- beginIntro();
+function drawGirl(c,x,y,scale=1){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ // shadow
+ c.fillStyle="#11152b88";c.beginPath();c.ellipse(0,0,29,7,0,0,Math.PI*2);c.fill();
+ // legs
+ roundedRect(c,-17,-48,12,35,5,"#29345e");
+ roundedRect(c,5,-48,12,35,5,"#29345e");
+ // boots
+ roundedRect(c,-20,-18,17,9,4,"#171a34");
+ roundedRect(c,4,-18,17,9,4,"#171a34");
+ // dress
+ c.fillStyle="#7945b8";c.beginPath();
+ c.moveTo(-17,-88);c.lineTo(17,-88);c.lineTo(28,-27);
+ c.lineTo(-27,-27);c.closePath();c.fill();
+ c.fillStyle="#e9a6ff";c.beginPath();
+ c.moveTo(-8,-84);c.lineTo(8,-84);c.lineTo(0,-33);c.closePath();c.fill();
+ // arms
+ roundedRect(c,-27,-82,10,36,5,"#efc5bd");
+ roundedRect(c,17,-82,10,36,5,"#efc5bd");
+ // head
+ c.fillStyle="#f3c8b8";c.beginPath();c.arc(0,-105,21,0,Math.PI*2);c.fill();
+ // hair
+ c.fillStyle="#30234b";c.beginPath();
+ c.arc(0,-111,22,Math.PI,Math.PI*2);
+ c.lineTo(22,-79);c.lineTo(13,-87);c.lineTo(8,-73);
+ c.lineTo(-5,-86);c.lineTo(-17,-75);c.lineTo(-21,-100);c.closePath();c.fill();
+ // face
+ c.fillStyle="#29203c";
+ c.beginPath();c.arc(-7,-105,2,0,Math.PI*2);c.arc(7,-105,2,0,Math.PI*2);c.fill();
+ // glowing crown
+ c.strokeStyle="#ffe7a0";c.lineWidth=3;
+ c.beginPath();c.moveTo(-13,-126);c.lineTo(-9,-137);c.lineTo(0,-128);
+ c.lineTo(9,-138);c.lineTo(14,-126);c.stroke();
+ // mist orb
+ c.shadowBlur=18;c.shadowColor="#76eaff";c.fillStyle="#8cf5ff";
+ c.beginPath();c.arc(32,-70,6,0,Math.PI*2);c.fill();
+ c.restore();
 }
-function continueGame(){
- let a=readSave();
- if(!a)return;
- G=a;
- $("start").style.display="none";
- beginIntro();
+
+function drawMonster(c,x,y,scale=1){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ c.fillStyle="#12172c";c.beginPath();
+ c.ellipse(0,-45,30,40,0,0,Math.PI*2);c.fill();
+ c.fillStyle="#633b91";c.beginPath();
+ c.moveTo(-24,-70);c.lineTo(-38,-105);c.lineTo(-8,-87);
+ c.moveTo(24,-70);c.lineTo(38,-105);c.lineTo(8,-87);c.fill();
+ c.fillStyle="#ff557e";
+ c.beginPath();c.arc(-11,-53,5,0,Math.PI*2);c.arc(11,-53,5,0,Math.PI*2);c.fill();
+ c.strokeStyle="#d8b1ff";c.lineWidth=3;
+ c.beginPath();c.moveTo(-20,-22);c.lineTo(-33,0);
+ c.moveTo(20,-22);c.lineTo(33,0);c.stroke();
+ c.restore();
 }
+
+function drawBackground(){
+ const lv=G.level;
+ const t=themes[lv];
+ let gradient=ctx.createLinearGradient(0,0,0,500);
+ gradient.addColorStop(0,t[0]);
+ gradient.addColorStop(1,"#11152d");
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,900,500);
+
+ // moon
+ ctx.fillStyle="#fff1d8";
+ ctx.shadowColor="#c8caff";ctx.shadowBlur=25;
+ ctx.beginPath();ctx.arc(735,92,43,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;
+
+ // distant mountains
+ ctx.fillStyle="#171e43";
+ ctx.beginPath();ctx.moveTo(0,330);
+ for(let x=0;x<=900;x+=100){
+  ctx.lineTo(x,230+Math.sin(x*.018+lv)*55);
+ }
+ ctx.lineTo(900,500);ctx.lineTo(0,500);ctx.fill();
+
+ // trees
+ for(let i=0;i<10;i++){
+  let x=i*105+25;
+  ctx.fillStyle="#111b35";
+  ctx.fillRect(x,230,14,190);
+  ctx.beginPath();ctx.moveTo(x-55,300);ctx.lineTo(x+7,120+i%3*20);
+  ctx.lineTo(x+68,300);ctx.fill();
+ }
+ // ground
+ let g=ctx.createLinearGradient(0,380,0,500);
+ g.addColorStop(0,"#303b64");g.addColorStop(1,"#151b39");
+ ctx.fillStyle=g;ctx.fillRect(0,420,900,80);
+
+ // glowing plants
+ for(let i=0;i<18;i++){
+  let x=(i*67+25)%900;
+  ctx.fillStyle=t[1];ctx.globalAlpha=.6;
+  ctx.beginPath();ctx.arc(x,415+(i%3)*8,3+(i%3),0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+}
+
+function drawWorld(){
+ drawBackground();
+
+ // mist wisps
+ for(let i=0;i<7;i++){
+  let x=(i*155+Date.now()*.015)%1000-50;
+  ctx.fillStyle="#a8d9ff12";
+  ctx.beginPath();ctx.ellipse(x,365+i%3*15,70,15,0,0,Math.PI*2);ctx.fill();
+ }
+
+ if(enemy){
+  drawMonster(ctx,enemy.x,420,1.15);
+  // enemy health
+  roundedRect(ctx,enemy.x-42,335,84,10,5,"#29253f");
+  roundedRect(ctx,enemy.x-42,335,84*Math.max(0,enemy.hp/enemy.max),10,5,"#ff537e");
+ }
+ drawGirl(ctx,G.x,420-G.y,1.05);
+
+ // attack flash
+ if(G.attackCooldown>10){
+  ctx.strokeStyle="#fff2a6";ctx.lineWidth=7;
+  ctx.beginPath();
+  ctx.arc(G.x+G.facing*42,365,38,-1,1);ctx.stroke();
+ }
+ for(const p of particles){
+  ctx.globalAlpha=Math.max(0,p.life/35);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+
+ if(!running && phase==="intro"){
+  ctx.fillStyle="#ffffff22";ctx.fillRect(0,0,900,500);
+ }
+}
+
+function drawStory(level,type){
+ const t=themes[level];
+ const grad=sx.createLinearGradient(0,0,600,300);
+ grad.addColorStop(0,t[0]);grad.addColorStop(1,"#151b3c");
+ sx.fillStyle=grad;sx.fillRect(0,0,600,300);
+
+ // background scenery
+ sx.fillStyle="#11182e";
+ for(let i=0;i<7;i++){
+  sx.beginPath();
+  sx.moveTo(i*100-30,230);
+  sx.lineTo(i*100+40,70+(i%3)*25);
+  sx.lineTo(i*100+110,230);
+  sx.fill();
+ }
+ sx.fillStyle="#30395f";sx.fillRect(0,230,600,70);
+
+ // moon
+ sx.fillStyle="#fff0c9";sx.beginPath();sx.arc(485,65,30,0,Math.PI*2);sx.fill();
+
+ // characters
+ drawGirl(sx,215,270,.9);
+ drawMonster(sx,405,270,.85);
+
+ // glowing story particles
+ for(let i=0;i<22;i++){
+  sx.fillStyle=i%2?"#b9f4ff":"#ffe4a8";
+  sx.globalAlpha=.3+(i%4)*.15;
+  sx.beginPath();sx.arc((i*83+level*19)%600,(i*47)%260,2+i%3,0,Math.PI*2);sx.fill();
+ }
+ sx.globalAlpha=1;
+
+ sx.fillStyle="#ffffff";
+ sx.font="bold 13px Arial";
+ sx.fillText(type==="intro"?"THE JOURNEY CONTINUES":"BATTLE COMPLETE",18,25);
+}
+
 function updateStats(){
- $("hp").textContent=G.hp;
- $("mp").textContent=G.mist;
- $("trust").textContent=G.trust;
- $("gold").textContent=G.gold;
- $("level").textContent=G.level+1;
- $("levelName").textContent="LEVEL "+(G.level+1);
- $("hpbar").style.width=G.hp+"%";
- $("mpbar").style.width=G.mist+"%";
+ $("hpFill").style.width=G.hp+"%";
+ $("mistFill").style.width=G.mist+"%";
+ $("trustFill").style.width=G.trust+"%";
+ $("hpText").textContent=Math.ceil(G.hp)+" / 100";
+ $("mistText").textContent=Math.ceil(G.mist)+" / 100";
+ $("trustText").textContent=G.trust;
+ $("goldText").textContent=G.gold;
+ $("items").textContent=G.items.join(", ");
+ $("levelText").textContent="LEVEL "+(G.level+1)+" — "+levels[G.level][0].toUpperCase();
 }
-function say(t){$("message").textContent=t}
 
 function beginIntro(){
  running=false;
  phase="intro";
- let d=levels[G.level];
+ const data=levels[G.level];
  $("story").hidden=false;
- $("storyTitle").textContent="LEVEL "+(G.level+1)+": "+d[0];
- $("dialogue").textContent=d[3]+"\n\n"+d[4];
+ $("storyTitle").textContent="LEVEL "+(G.level+1)+": "+data[0];
+ $("dialogue").textContent=data[3]+"\n\n"+data[4];
  $("storyButton").textContent="ENTER LEVEL ➜";
  drawStory(G.level,"intro");
+ drawWorld();
 }
 
 function storyNext(){
@@ -310,8 +459,9 @@ function storyNext(){
   startLevel();
  }else if(phase==="outro"){
   $("story").hidden=true;
-  if(G.level===19)showEnding();
-  else{
+  if(G.level===19){
+   showEnding();
+  }else{
    G.level++;
    G.hp=Math.min(100,G.hp+12);
    G.mist=Math.min(100,G.mist+15);
@@ -322,648 +472,216 @@ function storyNext(){
 
 function startLevel(){
  phase="play";
+ $("story").hidden=true;
  G.x=100;G.y=0;G.vx=0;G.vy=0;
  G.onGround=true;
- G.defeated=0;
- let lv=G.level;
+ G.attackCooldown=0;G.mistCooldown=0;
+ G.invulnerable=0;
+ const lv=G.level;
  enemy={
-  x:610,hp:45+lv*8,max:45+lv*8,
-  speed:1.1+lv*.055,attackTimer:0,
-  kind:lv===2||lv===12?"dragon":lv===18?"boss":"monster"
+  x:690,hp:55+lv*9,max:55+lv*9,
+  speed:1.0+lv*.055
  };
+ enemyAttackTimer=0;
  particles=[];
  running=true;
  updateStats();
- save();
+ drawWorld();
 }
 
-function completeLevel(){
+function finishLevel(){
  if(!running)return;
  running=false;
  phase="outro";
- G.gold+=10+Math.floor(Math.random()*10);
- G.trust+=1;
- G.trust=Math.min(10,G.trust);
- G.mist=Math.min(100,G.mist+10);
- G.defeated++;
- save();
- $("story").hidden=false;
- $("storyTitle").textContent="LEVEL "+(G.level+1)+" COMPLETED! ✨";
- $("dialogue").textContent=outroText(G.level);
- $("storyButton").textContent=G.level===19?"DISCOVER YOUR DESTINY ➜":"CONTINUE STORY ➜";
- drawStory(G.level,"outro");
+ defeated++;
+ G.gold+=20+G.level*3;
+ G.trust=Math.min(100,G.trust+2);
+ if(G.level===4)G.items.push("Wolf Emblem");
+ if(G.level===9)G.items.push("Frozen Crown");
+ if(G.level===14)G.items.push("Moon Key");
  updateStats();
-}
 
-function outroText(n){
- const messages=[
- "Kael embraces her mother. The village celebrates as the mist disappears.",
- "The monsters retreat. Kael promises to protect her home.",
- "The dragon gives Kael a glowing scale and promises to help her.",
- "The castle guards bow as Kael passes through the gates.",
- "The merchant rewards Kael with gold and a magical potion.",
- "The forest wolf becomes Kael's loyal companion.",
- "The frozen mountain melts into a beautiful spring.",
- "The river spirit blesses Kael with the power of water.",
- "The ancient temple reveals a secret about the First Queen.",
- "The shadow knights retreat. The kingdom is one step closer to freedom.",
- "The lost princess thanks Kael and restores the kingdom's flowers.",
- "Kael crosses the burning bridge and saves the trapped villagers.",
- "The dragon acknowledges Kael as a worthy warrior.",
- "The Silver Queen reveals that she knows Kael's true identity.",
- "The Stormheart awakens. Its light fills the entire kingdom.",
- "Kael helps the island families escape the rising waters.",
- "The pirate fleet retreats after its defeat.",
- "The wizard reveals that the three endings depend on Kael's choices.",
- "The final guardian falls. The throne is finally within reach.",
- "Kael has reached the end of her journey. Her final decision will change the world."
- ];
- return messages[n];
+ $("story").hidden=false;
+ $("storyTitle").textContent="LEVEL "+(G.level+1)+" COMPLETED!";
+ $("dialogue").textContent=
+  "The enemy has fallen. The mist around you begins to glow.\n\n"+
+  "You earned "+(20+G.level*3)+" gold. Your journey continues.";
+ $("storyButton").textContent=G.level===19?"DISCOVER YOUR ENDING ➜":"CONTINUE ➜";
+ drawStory(G.level,"outro");
 }
 
 function showEnding(){
- let ending;
- if(G.trust>=7&&G.hp>=35)ending="good";
- else if(G.mist>=55)ending="secret";
- else ending="power";
-
- $("overlay").style.display="flex";
- let p=$("panel");
-
- p.innerHTML=`
- <div style="font-size:70px">👑✨</div>
- <h1>THE FINAL CHOICE</h1>
- <p>Kael has defeated the Sovereign. The kingdom waits for its new queen.</p>
- <p>What will she do with the Stormheart?</p>
- <button onclick="ending('good')">🌈 SHARE THE MAGIC WITH EVERYONE</button>
- <button onclick="ending('secret')">💎 RESTORE THE ANCIENT MIST</button>
- <button onclick="ending('power')">👑 TAKE THE THRONE FOR HERSELF</button>
- `;
-}
-
-function ending(type){
- running=false;
- $("overlay").style.display="none";
- let title,desc,art;
- if(type==="good"){
+ $("ending").hidden=false;
+ let title,text;
+ if(G.trust>=75){
   title="THE QUEEN OF LIGHT";
-  desc="Kael shares her power with every kingdom. The people rebuild their homes, the rivers glow, and the dragons return. Her mother stands beside her as the people celebrate their new queen.";
-  art="👸🏻🌈🌸";
- }else if(type==="secret"){
-  title="THE FIRST MIST QUEEN";
-  desc="The ancient power awakens. Kael discovers the secret of the First Queen and restores magic to the entire world. The dragons become guardians of the new kingdom.";
-  art="👸🏻🐉💎";
+  text="You chose compassion even when darkness surrounded you. The mist becomes a beautiful light, and the kingdom rises again. The people bow to their new queen.";
+ }else if(G.trust>=45){
+  title="THE MIST QUEEN";
+  text="You defeated the darkness and claimed the throne. The kingdom survives, but the mist remains part of your power. Your reign will be remembered.";
  }else{
-  title="THE SOVEREIGN QUEEN";
-  desc="Kael takes the Stormheart and becomes the most powerful ruler in the world. Her kingdom grows richer than ever, but even her closest friends begin to fear her.";
-  art="👑⚡🏰";
+  title="THE SHADOW QUEEN";
+  text="The battles changed you. You defeated your enemies, but the darkness became part of your soul. A new kingdom rises beneath your shadow.";
  }
- $("overlay").style.display="flex";
- $("panel").innerHTML=`
- <div style="font-size:75px">${art}</div>
- <h1>${title}</h1>
- <p>${desc}</p>
- <h2>YOUR JOURNEY IS COMPLETE!</h2>
- <p>Gold: ${G.gold} | Trust: ${G.trust}</p>
- <button onclick="restart()">🔄 PLAY AGAIN</button>
- `;
- localStorage.removeItem("mistqueen_v3");
-}
-
-function restart(){
- $("overlay").style.display="none";
- G=fresh();
- beginIntro();
+ $("endingTitle").textContent=title;
+ $("endingText").textContent=text;
 }
 
 function gameOver(){
  running=false;
  phase="dead";
- $("overlay").style.display="flex";
- $("panel").innerHTML=`
- <div style="font-size:70px">💔</div>
- <h1>GAME OVER</h1>
- <p>Kael has fallen in the mist. Her adventure is not over yet.</p>
- <button onclick="retry()">🔄 REPLAY LEVEL</button>
- <button onclick="restart()">🏡 START NEW GAME</button>
- `;
-}
-function retry(){
- $("overlay").style.display="none";
- G.hp=100;
- G.mist=Math.max(30,G.mist);
- startLevel();
-}
-function pauseGame(){
- if(!running)return;
- running=false;
- $("overlay").style.display="flex";
- $("panel").innerHTML=`
- <h1>PAUSED</h1>
- <p>Your adventure is waiting.</p>
- <button onclick="resumeGame()">▶️ RESUME</button>
- <button onclick="restart()">RESTART GAME</button>`;
-}
-function resumeGame(){
- $("overlay").style.display="none";
- running=true;
+ $("gameOver").hidden=false;
 }
 
-function toggleBag(){
- let b=$("inventory");
- b.hidden=!b.hidden;
- renderBag();
-}
-function renderBag(){
- $("items").innerHTML="";
- if(!G.inventory.length){
-  $("items").textContent="Your bag is empty.";
-  return;
- }
- G.inventory.forEach((item,i)=>{
-  let b=document.createElement("button");
-  b.textContent=item+" USE";
-  b.onclick=()=>{
-   if(item==="Healing Salve"){
-    G.hp=Math.min(100,G.hp+30);
-   }else if(item==="Mist Vial"){
-    G.mist=Math.min(100,G.mist+30);
-   }else return;
-   G.inventory.splice(i,1);
-   renderBag();
-   updateStats();
-   say(item+" used!");
-   save();
-  };
-  $("items").appendChild(b);
- });
-}
-
-function bindControl(id,action){
- const b=$(id);
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(!running)return;
-  action(true);
- });
- const release=e=>action(false);
- b.addEventListener("pointerup",release);
- b.addEventListener("pointercancel",release);
- b.addEventListener("pointerleave",release);
-}
-bindControl("left",v=>keys.left=v);
-bindControl("right",v=>keys.right=v);
-bindControl("jump",v=>{if(v)jump()});
-bindControl("attack",v=>{if(v)attack()});
-bindControl("mist",v=>{if(v)magic()});
-
-window.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
- if(e.key===" "||e.key==="ArrowUp")jump();
- if(e.key==="j")attack();
- if(e.key==="k")magic();
-});
-window.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
-});
-
-function jump(){
- if(G.onGround&&running){
-  G.vy=-12.5;
-  G.onGround=false;
+function addParticles(x,y,color,count=10){
+ for(let i=0;i<count;i++){
+  particles.push({
+   x,y,vx:(Math.random()-.5)*7,
+   vy:(Math.random()-.5)*7,
+   life:25+Math.random()*15,
+   size:2+Math.random()*4,color
+  });
  }
 }
 
 function attack(){
- if(!running||G.attacking>0)return;
- G.attacking=18;
- if(enemy&&Math.abs(G.x-enemy.x)<130){
-  let damage=15+Math.random()*10;
-  enemy.hp-=damage;
-  burst(enemy.x,300,"#fff3a0");
-  say("⚔️ Kael attacks! "+Math.floor(damage)+" damage!");
-  if(enemy.hp<=0)completeLevel();
+ if(!running||G.attackCooldown>0)return;
+ G.attackCooldown=18;
+ if(enemy && Math.abs(enemy.x-G.x)<115){
+  enemy.hp-=18;
+  addParticles(enemy.x,365,"#ffe49b",9);
+  if(enemy.hp<=0)finishLevel();
  }
 }
 
-function magic(){
- if(!running||G.mist<15)return;
- G.mist-=15;
- G.magic=35;
- if(enemy&&Math.abs(G.x-enemy.x)<320){
-  let damage=25+Math.random()*15;
-  enemy.hp-=damage;
-  burst(enemy.x,300,"#b9a0ff");
-  say("🌫️ MIST POWER! "+Math.floor(damage)+" damage!");
-  if(enemy.hp<=0)completeLevel();
- }else say("Mist Power activated!");
+function useMist(){
+ if(!running||G.mistCooldown>0||G.mist<25)return;
+ G.mist-=25;
+ G.mistCooldown=55;
+ addParticles(G.x,350,"#7beaff",28);
+ if(enemy && Math.abs(enemy.x-G.x)<240){
+  enemy.hp-=32;
+  if(enemy.hp<=0)finishLevel();
+ }
  updateStats();
 }
 
-function burst(x,y,color){
- for(let i=0;i<15;i++){
-  particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life:30,color});
- }
-}
-
-function circle(x,y,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fill();
-}
-function rounded(x,y,w,h,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.roundRect(x,y,w,h,r);
- ctx.fill();
-}
-
-function drawBackground(){
- let t=themes[G.level];
- let grad=ctx.createLinearGradient(0,0,0,500);
- grad.addColorStop(0,t[0]);
- grad.addColorStop(.65,t[1]);
- grad.addColorStop(1,t[2]);
- ctx.fillStyle=grad;
- ctx.fillRect(0,0,900,500);
-
- circle(760,85,45,"#fff4a5");
- circle(748,76,42,"#fff9d8");
-
- // Clouds
- for(let i=0;i<5;i++){
-  let x=(i*220-frame*.15)%1100;
-  ctx.fillStyle="#ffffffa0";
-  circle(x,80+i%2*45,25,"#ffffffaa");
-  circle(x+25,75+i%2*45,32,"#ffffffaa");
-  circle(x+55,85+i%2*45,23,"#ffffffaa");
- }
-
- // Mountains
- for(let i=0;i<5;i++){
-  let x=i*220-60;
-  ctx.fillStyle=G.level===6?"#eff9ff":G.level===3?"#9c77c5":"#478c77";
-  ctx.beginPath();
-  ctx.moveTo(x,340);ctx.lineTo(x+100,150);ctx.lineTo(x+220,340);
-  ctx.fill();
-  if(G.level===6){
-   ctx.fillStyle="white";
-   ctx.beginPath();ctx.moveTo(x+70,210);ctx.lineTo(x+100,150);ctx.lineTo(x+135,210);ctx.fill();
-  }
- }
-
- // Unique scenery
- if([3,8,13,19].includes(G.level)){
-  for(let i=0;i<4;i++){
-   let x=60+i*230;
-   rounded(x,190,125,160,12,G.level===3?"#8451b4":"#c3a2e8");
-   ctx.fillStyle="#ffe3a2";
-   for(let j=0;j<3;j++){
-    ctx.fillRect(x+15+j*37,220,22,32);
-   }
-   ctx.fillStyle="#5e3c94";
-   ctx.beginPath();ctx.moveTo(x-10,190);ctx.lineTo(x+62,120);ctx.lineTo(x+135,190);ctx.fill();
-  }
- }else if([7,14,15].includes(G.level)){
-  ctx.fillStyle=G.level===7?"#54e5df":"#3eb8e8";
-  ctx.fillRect(0,320,900,180);
-  for(let i=0;i<20;i++){
-   ctx.fillStyle="#ffffff70";
-   ctx.fillRect((i*63+frame*2)%900,350+Math.sin(frame/15+i)*12,35,4);
-  }
- }else{
-  for(let i=0;i<8;i++){
-   let x=i*135+25;
-   ctx.fillStyle=G.level===6?"#77b7d9":"#367e4c";
-   ctx.fillRect(x,240,15,120);
-   circle(x+7,225,48,G.level===6?"#d9f1ff":"#328d52");
-   circle(x-12,240,28,G.level===6?"#effaff":"#48a85e");
-  }
- }
-
- // Ground
- ctx.fillStyle=t[3];
- ctx.fillRect(0,360,900,140);
- ctx.fillStyle="#ffffff35";
- for(let i=0;i<25;i++){
-  ctx.fillRect(i*40,362,20,4);
- }
-}
-
-function drawKael(x,y){
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(G.facing,1);
- let walk=running?Math.sin(frame*.25)*9:0;
-
- // Cape
- ctx.fillStyle="#9b43dc";
- ctx.beginPath();
- ctx.moveTo(-10,-67);
- ctx.quadraticCurveTo(-45+Math.sin(frame*.12)*9,-45, -35,-8);
- ctx.lineTo(13,-15);ctx.lineTo(7,-68);
- ctx.fill();
-
- // Legs
- ctx.strokeStyle="#49346b";
- ctx.lineWidth=9;
- ctx.lineCap="round";
- ctx.beginPath();
- ctx.moveTo(-5,-30);ctx.lineTo(-9+walk,-5);
- ctx.moveTo(5,-30);ctx.lineTo(9-walk,-5);
- ctx.stroke();
-
- // Boots
- rounded(-18+walk,-10,17,9,4,"#613b80");
- rounded(4-walk,-10,17,9,4,"#613b80");
-
- // Body
- rounded(-15,-72,30,43,9,"#f2b5de");
- rounded(-13,-70,26,20,5,"#ffe8f4");
-
- // Arms
- ctx.strokeStyle="#f8d1b7";ctx.lineWidth=8;
- ctx.beginPath();
- ctx.moveTo(-13,-63);ctx.lineTo(-22+walk*.4,-37);
- ctx.moveTo(13,-63);ctx.lineTo(22-walk*.4,-37);
- ctx.stroke();
-
- // Face
- circle(0,-88,17,"#f4c7a7");
-
- // Eyes
- circle(-6,-90,2.5,"#30244c");
- circle(6,-90,2.5,"#30244c");
- ctx.strokeStyle="#9d5066";ctx.lineWidth=1.5;
- ctx.beginPath();ctx.arc(0,-82,4,.1,Math.PI-.1);ctx.stroke();
-
- // Hair
- ctx.fillStyle="#663d37";
- ctx.beginPath();
- ctx.arc(0,-95,18,Math.PI,Math.PI*2);
- ctx.fill();
- ctx.fillRect(-18,-96,7,25);
- ctx.beginPath();
- ctx.moveTo(8,-100);
- ctx.quadraticCurveTo(30,-95,22,-70);
- ctx.quadraticCurveTo(8,-77,12,-92);
- ctx.fill();
-
- // Crown
- ctx.fillStyle="#ffdf58";
- ctx.beginPath();
- ctx.moveTo(-12,-108);ctx.lineTo(-10,-120);ctx.lineTo(-3,-112);
- ctx.lineTo(4,-123);ctx.lineTo(10,-111);ctx.lineTo(13,-108);
- ctx.fill();
-
- // Magic
- if(G.magic>0){
-  ctx.strokeStyle="#e7c5ff";
-  ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(0,-55,48+Math.sin(frame)*5,0,Math.PI*2);ctx.stroke();
- }
- // Sword
- if(G.attacking>0){
-  ctx.strokeStyle="#fff4b0";ctx.lineWidth=6;
-  ctx.beginPath();ctx.moveTo(15,-48);ctx.lineTo(65,-75);ctx.stroke();
-  ctx.strokeStyle="#ffffff";ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(20,-51);ctx.lineTo(67,-77);ctx.stroke();
- }
- ctx.restore();
-}
-
-function drawEnemy(){
- if(!enemy)return;
- let x=enemy.x;
- let y=310+Math.sin(frame*.1)*6;
- let boss=enemy.kind==="boss";
- let dragon=enemy.kind==="dragon";
-
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(-1,1);
-
- // Animated tail or cape
- ctx.fillStyle=dragon?"#d24b53":"#563e9b";
- ctx.beginPath();
- ctx.moveTo(-15,-35);
- ctx.quadraticCurveTo(-55,-55-Math.sin(frame*.1)*10,-65,-20);
- ctx.lineTo(-30,-12);
- ctx.fill();
-
- // Legs
- ctx.strokeStyle=dragon?"#a83c45":"#44335d";
- ctx.lineWidth=12;
- ctx.beginPath();
- ctx.moveTo(-10,-15);ctx.lineTo(-15+Math.sin(frame*.2)*6,0);
- ctx.moveTo(10,-15);ctx.lineTo(15-Math.sin(frame*.2)*6,0);
- ctx.stroke();
-
- // Body
- rounded(-23,-75,46,62,12,dragon?"#d54d56":boss?"#65346d":"#a34f85");
-
- // Head
- circle(0,-90,23,dragon?"#db6459":boss?"#8b4ca3":"#b9779b");
-
- // Ears or horns
- ctx.fillStyle=dragon?"#963943":"#52306e";
- ctx.beginPath();
- ctx.moveTo(-15,-102);ctx.lineTo(-30,-127);ctx.lineTo(-4,-110);
- ctx.moveTo(15,-102);ctx.lineTo(30,-127);ctx.lineTo(4,-110);
- ctx.fill();
-
- // Eyes
- circle(-8,-92,4,"#fff3a5");
- circle(8,-92,4,"#fff3a5");
- circle(-8,-92,1.5,"#33213e");
- circle(8,-92,1.5,"#33213e");
-
- // Wings for dragons
- if(dragon){
-  ctx.fillStyle="#9f536b";
-  ctx.beginPath();
-  ctx.moveTo(0,-62);ctx.lineTo(-55,-115);ctx.lineTo(-40,-48);ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(0,-62);ctx.lineTo(55,-115);ctx.lineTo(40,-48);ctx.fill();
- }
-
- ctx.restore();
-
- // Enemy health bar
- rounded(x-38,210,76,8,5,"#ffffffbb");
- rounded(x-37,211,74*Math.max(0,enemy.hp/enemy.max),6,4,"#ed465d");
-}
-
-function drawWorld(){
- if(!canvas.width)return;
- ctx.clearRect(0,0,900,500);
- drawBackground();
-
- // Decorative flowers
- for(let i=0;i<20;i++){
-  let x=i*48;
-  circle(x,358,5,"#ffef8b");
-  circle(x+4,356,3,"#ff7db9");
- }
-
- if(enemy)drawEnemy();
- drawKael(G.x,360-G.y);
- if(phase==="play"){
-  rounded(15,15,200,12,6,"#ffffff90");
-  rounded(16,16,198*Math.max(0,enemy.hp/enemy.max),10,5,"#ed5267");
- }
- for(let p of particles){
-  circle(p.x,p.y,3,p.color);
- }
-}
-
-function drawStory(level,type){
- let t=themes[level];
- sx.fillStyle=t[0];
- sx.fillRect(0,0,600,300);
- sx.fillStyle=t[1];
- sx.fillRect(0,210,600,90);
-
- // Sun
- circleStory(500,55,32,"#fff1a3");
- // Mountains
- for(let i=0;i<4;i++){
-  sx.fillStyle=t[3];
-  sx.beginPath();
-  sx.moveTo(i*190-40,220);
-  sx.lineTo(i*190+65,75);
-  sx.lineTo(i*190+170,220);
-  sx.fill();
- }
-
- // Castle or houses
- for(let i=0;i<3;i++){
-  let x=25+i*210;
-  sx.fillStyle=level===3||level===13?"#8d64bc":"#d6a17c";
-  sx.fillRect(x,145,90,85);
-  sx.fillStyle="#70478e";
-  sx.beginPath();
-  sx.moveTo(x-10,145);sx.lineTo(x+45,95);sx.lineTo(x+100,145);sx.fill();
-  sx.fillStyle="#fff1b5";
-  sx.fillRect(x+35,175,20,30);
- }
-
- // Cartoon Kael
- cartoon(250,215,"#663d37","#f4c7a7","#9b43dc");
-
- // Other character
- let kind=levels[level][2];
- if(kind==="dragon"||kind==="monster"||kind==="boss"||kind==="ice"){
-  cartoon(430,215,"#633c76","#bc8ca4",kind==="dragon"?"#d34b53":"#774f9c");
- }else if(kind==="mother"||kind==="queen"||kind==="princess"){
-  cartoon(435,215,"#b77a48","#e8c0a3","#e76d9e");
- }else{
-  cartoon(435,215,"#503a2e","#d3a17e","#487b9c");
- }
-
- // Speech bubble
- sx.fillStyle="white";
- sx.beginPath();
- sx.roundRect(115,10,380,54,12);
- sx.fill();
- sx.fillStyle="#4b3474";
- sx.font="bold 17px Arial";
- sx.fillText(type==="intro"?"A NEW ADVENTURE BEGINS!":"KAEL'S ADVENTURE CONTINUES!",130,43);
-
- if(type==="outro"){
-  sx.fillStyle="#ffe78a";
-  for(let i=0;i<20;i++){
-   sx.beginPath();
-   sx.arc((i*71)%600,(i*43)%200,3,0,Math.PI*2);
-   sx.fill();
-  }
- }
-}
-
-function circleStory(x,y,r,c){
- sx.fillStyle=c;sx.beginPath();sx.arc(x,y,r,0,Math.PI*2);sx.fill();
-}
-function cartoon(x,y,hair,skin,clothes){
- sx.fillStyle=clothes;
- sx.beginPath();
- sx.moveTo(x-25,y-65);sx.lineTo(x+25,y-65);
- sx.lineTo(x+36,y);sx.lineTo(x-36,y);sx.fill();
-
- circleStory(x,y-88,23,skin);
- sx.fillStyle=hair;
- sx.beginPath();sx.arc(x,y-98,24,Math.PI,Math.PI*2);sx.fill();
- sx.fillRect(x-22,y-100,8,28);
- sx.fillRect(x+14,y-100,8,28);
-
- circleStory(x-8,y-88,2.5,"#30244c");
- circleStory(x+8,y-88,2.5,"#30244c");
-
- sx.strokeStyle="#9d5066";sx.lineWidth=2;
- sx.beginPath();sx.arc(x,y-80,5,0,Math.PI);sx.stroke();
-
- sx.strokeStyle=skin;sx.lineWidth=8;
- sx.beginPath();
- sx.moveTo(x-20,y-55);sx.lineTo(x-40,y-25);
- sx.moveTo(x+20,y-55);sx.lineTo(x+40,y-25);
- sx.stroke();
+function jump(){
+ if(!running||!G.onGround)return;
+ G.vy=13;
+ G.onGround=false;
 }
 
 function update(dt){
  if(!running)return;
- frame++;
+ const step=Math.min(dt/16.67,2);
 
- let speed=4.2;
- if(keys.left){G.vx=-speed;G.facing=-1}
- else if(keys.right){G.vx=speed;G.facing=1}
- else G.vx*=.8;
+ if(keys.left){G.vx=-4.2;G.facing=-1}
+ else if(keys.right){G.vx=4.2;G.facing=1}
+ else G.vx*=.78;
 
- G.x+=G.vx;
- G.x=Math.max(35,Math.min(865,G.x));
+ G.x+=G.vx*step;
+ G.x=Math.max(28,Math.min(872,G.x));
 
- G.vy+=.55;
- G.y-=G.vy;
+ G.vy-=.65*step;
+ G.y+=G.vy*step;
  if(G.y<=0){G.y=0;G.vy=0;G.onGround=true}
 
- if(G.attacking>0)G.attacking--;
- if(G.magic>0)G.magic--;
+ if(G.attackCooldown>0)G.attackCooldown-=step;
+ if(G.mistCooldown>0)G.mistCooldown-=step;
+ if(G.invulnerable>0)G.invulnerable-=step;
 
  if(enemy){
-  if(Math.abs(G.x-enemy.x)>85){
-   enemy.x+=(G.x>enemy.x?1:-1)*enemy.speed;
-  }else{
-   enemy.attackTimer++;
-   if(enemy.attackTimer>100){
-    enemy.attackTimer=0;
-    let damage=5+Math.floor(G.level/4);
-    G.hp-=damage;
-    say("💥 Enemy attacks! -"+damage+" health");
-    updateStats();
-    if(G.hp<=0){G.hp=0;updateStats();gameOver()}
-   }
+  const distance=G.x-enemy.x;
+  if(Math.abs(distance)>60){
+   enemy.x+=Math.sign(distance)*enemy.speed*step;
+  }
+  enemy.x=Math.max(35,Math.min(865,enemy.x));
+
+  enemyAttackTimer+=dt;
+  if(enemyAttackTimer>1350 && Math.abs(distance)<90 && G.invulnerable<=0){
+   G.hp-=7;
+   G.invulnerable=45;
+   enemyAttackTimer=0;
+   addParticles(G.x,360,"#ff668a",8);
+   updateStats();
+   if(G.hp<=0){G.hp=0;updateStats();gameOver()}
   }
  }
- for(let i=particles.length-1;i>=0;i--){
-  let p=particles[i];
-  p.x+=p.vx;p.y+=p.vy;p.life--;
-  if(p.life<=0)particles.splice(i,1);
+
+ for(const p of particles){
+  p.x+=p.vx*step;p.y+=p.vy*step;p.life-=step;
  }
- if(frame%60===0)updateStats();
+ particles=particles.filter(p=>p.life>0);
 }
 
 function loop(time){
- let dt=Math.min((time-lastTime)/16.67,2);
+ const dt=time-lastTime||16.67;
  lastTime=time;
- if(running)update(dt);
+ update(dt);
  drawWorld();
  requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
 
-// Add the special enemy attacks and movement.
+function bindHold(id,key){
+ const el=$(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[key]=true;
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ const stop=e=>{e.preventDefault();keys[key]=false};
+ el.addEventListener("pointerup",stop);
+ el.addEventListener("pointercancel",stop);
+ el.addEventListener("lostpointercapture",()=>{keys[key]=false});
+}
+
+bindHold("leftBtn","left");
+bindHold("rightBtn","right");
+
+$("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
+$("attackBtn").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
+$("mistBtn").addEventListener("pointerdown",e=>{e.preventDefault();useMist()});
+
+$("storyButton").addEventListener("click",storyNext);
+
+$("startButton").addEventListener("click",()=>{
+ $("start").style.display="none";
+ G.level=0;G.hp=100;G.mist=100;G.trust=50;G.gold=0;
+ G.items=["Moon Crystal"];defeated=0;
+ updateStats();
+ beginIntro();
+});
+
+$("retryButton").addEventListener("click",()=>{
+ $("gameOver").hidden=true;
+ G.hp=100;G.mist=Math.max(40,G.mist);
+ startLevel();
+});
+
+$("restartButton").addEventListener("click",()=>{
+ $("ending").hidden=true;
+ G.level=0;G.hp=100;G.mist=100;G.trust=50;G.gold=0;
+ G.items=["Moon Crystal"];defeated=0;
+ updateStats();
+ beginIntro();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;
+ if(e.key==="ArrowUp"||e.key===" ")jump();
+ if(e.key.toLowerCase()==="j")attack();
+ if(e.key.toLowerCase()==="k")useMist();
+});
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
+});
+
 updateStats();
+drawStory(0,"intro");
+drawWorld();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
