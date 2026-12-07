@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIST QUEEN</title>
+<style>
+:root{--bg:#07090f;--card:#111623;--line:#2a3452;--fg:#e9e4d6;--mute:#8d96ad;--mist:#8fd3e8;--ember:#e0a24a;--blood:#c2453d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Times New Roman",serif}
+body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(40% 30% at 20% 30%,#8fd3e826,transparent),radial-gradient(45% 35% at 80% 70%,#6b7fd422,transparent);animation:drift 28s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(8%,5%) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+main{position:relative;max-width:560px;margin:0 auto;padding:14px 14px 40px}
+[hidden]{display:none!important}
+#start{text-align:center;padding-top:16vh}
+h1{font-size:clamp(40px,13vw,68px);letter-spacing:.14em;margin:0;font-weight:400;color:var(--mist);text-shadow:0 0 28px #8fd3e855}
+.tag{color:var(--mute);font-style:italic;margin:10px 0 34px}
+button{font:inherit;display:block;width:100%;text-align:left;margin:8px 0;padding:13px 15px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--mist)}
+button:focus-visible{outline:2px solid var(--mist);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.big{text-align:center;letter-spacing:.3em;background:var(--mist);color:#07090f;border-color:var(--mist);font-weight:700}
+#st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chip{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.3;overflow:hidden}
+.chip b{display:block;font-size:17px}
+.chip i{position:absolute;left:0;bottom:0;height:3px}
+#art{width:128px;height:128px;margin:20px auto 8px;border-radius:50%;display:grid;place-items:center;font-size:62px;background:radial-gradient(circle,#1b2540,#0c1120);border:1px solid var(--line);box-shadow:0 0 40px #8fd3e822}
+h2{text-align:center;font-weight:400;font-size:21px;letter-spacing:.06em;margin:6px 0 10px}
+#tx{white-space:pre-line;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0}
+#lg{color:var(--ember);min-height:1.6em;margin:8px 2px;font-size:15px}
+.badge{display:inline-block;margin-bottom:8px;color:var(--ember);letter-spacing:.2em;font-size:13px}
+.sm{font-size:14px;color:var(--mute);text-align:center;margin-top:16px}
+#bag button{display:inline-block;width:auto;margin:4px 6px 4px 0}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+<h1>MIST QUEEN</h1>
+<p class="tag">The Empire hunts what you are.</p>
+<button id="go" class="big">START</button>
+<button id="cont" hidden>CONTINUE</button>
+</section>
+<section id="game" hidden>
+<div id="st"></div>
+<div id="art"></div>
+<h2 id="nm"></h2>
+<p id="tx"></p>
+<p id="lg"></p>
+<div id="ch"></div>
+<button id="bagb" class="sm">Inventory</button>
+<div id="bag" hidden></div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),KEY="mistqueen_save_v1";
+const fresh=()=>({hp:100,mist:30,trust:3,gold:20,inv:[],s:"s1",b:null});
+let G=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&S[d.s]?d:null}catch(e){return null}};
+const wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const USE={"Healing Salve":["hp",25],"Mist Vial":["mist",25],"Stale Bread":["hp",10]};
+const ok=r=>!r||(r[0]==="item"?G.inv.includes(r[1]):G[r[0]]>=r[1]);
+const rnd=n=>Math.floor(Math.random()*n);
+function fx(o){for(const k in o||{}){const v=o[k];
+ if(k==="item")G.inv.push(v);
+ else if(k==="take"){const i=G.inv.indexOf(v);if(i>-1)G.inv.splice(i,1)}
+ else G[k]=k==="gold"?Math.max(0,G[k]+v):k==="trust"?Math.max(0,Math.min(10,G[k]+v)):clamp(G[k]+v)}}
+// c: [label, nextScene, effects, requirement]. b: battle. end: ending label.
+const S={
+s1:{a:"🌫️",n:"Halcyra Market",t:"Night on Halcyra. Mist leaks from the Stormheart’s vents, and the Empire burns it away with lantern smoke. Kael breathes it in, and her fingertips glow. A patrol turns the corner.",c:[["Hide the glow in your sleeves","s2",{trust:1}],["Breathe deeper and fade into the fog","s2",{mist:10,hp:-5}],["Run through the stalls","s2",{hp:-8,gold:5}]]},
+s2:{a:"🏮",n:"The Lantern Inspector",t:"A lantern-inspector blocks the alley. “Papers, girl. Mist Queens glow in the dark, you know.”",c:[["Slip him coins (10 gold)","s3",{gold:-10},["gold",10]],["Lie with a steady face","s3",{trust:-1}],["Fight your way out","b1",{}]]},
+b1:{a:"⚔️",n:"Empire Patrol",t:"Steel rings in the mist. The soldiers close in.",b:{n:"Empire Patrol",hp:50,d:10,w:"s3",fx:{gold:5}}},
+s3:{a:"🧥",n:"Zara",t:"A woman in a grey coat drops from the rooftops. “I’m Zara. I can teach you to hide that glow, and to use it. All I ask is one night’s work.”",c:[["Trust her at once","s4",{trust:2}],["Ask what the work is","s4",{trust:1}],["Demand coin first","s4",{gold:10,trust:-1}]]},
+s4:{a:"🎓",n:"The Flooded Cellar",t:"Zara teaches you to breathe the mist slowly, one controlled breath at a time. It hurts, and it works.",c:[["Train until you shake","s5",{mist:20,hp:-12}],["Train carefully","s5",{mist:10}],["Sneak out to the stalls","s5",{gold:15,trust:-1}]]},
+s5:{a:"🧑‍🤝‍🧑",n:"The Crew",t:"Brakka crushes a crate with one hand. Dusk watches from the shadows. Kemi, the forger, can’t stop fidgeting. “Welcome to the crew, Kael.”",c:[["Share bread with Brakka","s6",{trust:1,item:"Stale Bread"}],["Ask Dusk for a Mist Vial","s6",{item:"Mist Vial"}],["Watch Kemi closely","s6",{gold:5}]]},
+s6:{a:"🗺️",n:"The Plan",t:"Zara spreads a map. “The Cistern Tower. The Stormheart is at the top. Pick how we get in.”",c:[["Sneak through the sewers","s7",{}],["Storm the east gate","b2",{}],["Bribe a guard (20 gold)","s7",{gold:-20,trust:1},["gold",20]]]},
+b2:{a:"🛡️",n:"Gate Guards",t:"The gate guards raise their spears.",b:{n:"Gate Guard",hp:60,d:11,w:"s7",fx:{gold:10}}},
+s7:{a:"🕳️",n:"The Old Well",t:"Beneath the city, mist pools around a dry well. It hums when you step close.",c:[["Breathe it in slowly (Mist 40+)","s8",{item:"Queen’s Sigil"},["mist",40]],["Drink the cold water","s8",{hp:15}],["Walk past it","s8",{}]]},
+s8:{a:"🛒",n:"Black Market",t:"A one-eyed trader sells to anyone with coin. “Salve for ten gold. Take two if you’re brave.”",c:[["Buy a Healing Salve (10 gold)","s8",{gold:-10,item:"Healing Salve"},["gold",10]],["Buy a Mist Vial (15 gold)","s8",{gold:-15,item:"Mist Vial"},["gold",15]],["Leave for the Tower","s9",{}]]},
+s9:{a:"🌃",n:"Heist Night",t:"The Tower rises out of the mist. A horn sounds. Torches flare on every wall. The Empire knew you were coming.",c:[["Fight at the gates","b3",{}],["Make a stand with the crew","b3",{trust:1}],["Cloak yourself in mist first","b3",{mist:-10,hp:10}]]},
+b3:{a:"🔥",n:"The Ambush",t:"Soldiers pour from every door.",b:{n:"Tower Soldier",hp:75,d:12,w:"s10",fx:{gold:10}}},
+s10:{a:"🕯️",n:"Kemi’s Confession",t:"Kemi drops to her knees. “The Sovereign has my family. I sold you out. I’m sorry.”",c:[["Forgive her","s11",{trust:2}],["Leave her behind","s11",{trust:-2}],["Make her forge you a pass","s11",{item:"Forged Pass"}]]},
+s11:{a:"🛡️",n:"Zara’s Last Stand",t:"Zara plants her feet in the doorway. “Go. I’ll hold them.” Steel rings behind her as the guards rush in.",c:[["Stay and fight beside her","s12",{hp:-25,trust:2}],["Obey her and run for the Tower","s12",{trust:-1}],["Give her your Mist Vial","s12",{trust:2,take:"Mist Vial"},["item","Mist Vial"]]]},
+s12:{a:"🗼",n:"The Tower Climb",t:"The stairs spiral through freezing mist. Every step feels like the Tower is trying to push you back down.",c:[["Run up the walls with mist","s13",{mist:-15}],["Take the servants’ stairs","s13",{hp:-5}],["Rest on a landing","s13",{hp:10,mist:5}]]},
+s13:{a:"🚪",n:"The Warden’s Door",t:"Warden Corvane waits at the top, blade drawn. “Mist Queens end here, girl.”",c:[["Face him","b4",{}],["Offer him a deal (10 gold)","b4",{gold:-10},["gold",10]],["Strike first","b4",{hp:-5}]]},
+b4:{a:"🗡️",n:"Warden Corvane",t:"The Warden raises his sword. Mist curls around both of you.",b:{n:"Warden Corvane",hp:100,d:13,w:"s14",fx:{}}},
+s14:{a:"👑",n:"Sovereign Ilvane",t:"The Sovereign waits beside a vault of blue light. “Free rain tears islands apart. I keep the peace. Do you think you can do better?”",c:[["Listen to her","s15",{trust:1}],["Say nothing and step forward","s15",{}],["Tell her she rules by fear","s15",{hp:-5,trust:1}]]},
+s15:{a:"💎",n:"The Stormheart",t:"The crystal pulses like a second heart. Destroy it and every drought, storm, and power ends, including yours. Take it and no one could stop you.",c:[["Destroy the Stormheart","chk",{}],["Take its power","e_take",{}],["Speak the Queen’s Word (needs Queen’s Sigil)","e_secret",{},["item","Queen’s Sigil"]]]},
+chk:{route:()=>G.trust>=5?"e_good":"e_alone"},
+e_good:{a:"🌧️",n:"The Mist Falls Free",end:"GOOD ENDING",next:"c1",t:"The crystal shatters. Rain falls on every island at once, and the Dry weep in the streets. Kael’s glow fades, but her crew stands beside her. The Empire falls, and the islands begin to share the sky."},
+e_alone:{a:"🥀",n:"Alone in the Rain",end:"BAD ENDING",t:"The crystal shatters and the mist is gone, but so is the crew. With no one left to trust, Kael walks the storm-washed islands alone, and the Empire’s survivors know her face."},
+e_take:{a:"🩸",n:"The New Sovereign",end:"BAD ENDING",t:"Power floods in. Kael takes the throne, and the islands fear a new Mist Queen. Within a year she sounds exactly like Ilvane."},
+e_secret:{a:"✨",n:"The First Queen",end:"SECRET ENDING",next:"c1",t:"The sigil glows, and the Stormheart answers. It was the first Mist Queen’s heart, sealed away until someone worthy spoke her word. Kael opens the mist to everyone. She keeps her power, the Empire’s towers fall without a blow, and the sky belongs to all."},
+e_dead:{a:"💀",n:"Lost in the Mist",end:"BAD ENDING",t:"Your breath slows. The mist closes over you, and the Empire lights its lanterns again."},
+c1:{a:"🌧️",n:"Chapter 2: The Drowning Season",t:"Three weeks since the Stormheart fell. Rain no longer obeys anyone, and the lower islands are flooding. A messenger rows up to Kael’s door: “They’re asking for the Mist Queen.”",c:[["Row down to the flooded market","c2",{hp:-5,trust:1}],["Rally the crew first","c2",{trust:1,mist:5}],["Climb the tower to survey the damage","c2",{mist:-5}]]},
+c2:{a:"🚣",n:"The Flooded Market",t:"Brakka wades through knee-deep water with a child on each shoulder. Families cling to stall roofs. There isn’t time to save everyone.",c:[["Carry families to higher ground","c3",{hp:-12,trust:2}],["Calm the water with mist (−15 Mist)","c3",{mist:-15,trust:1},["mist",15]],["Salvage the stalls while you can","c3",{gold:25,trust:-1}]]},
+c3:{a:"⚖️",n:"The Council of Islands",t:"Elders from every island shout over each other. “Who commands now? The Mist Queen, or the Dry?”",c:[["Offer to lead","c4",{mist:5}],["Share power with the elders","c4",{trust:2}],["Walk out and let them argue","c4",{trust:-2}]]},
+c4:{a:"🔮",n:"A Shard of the Stormheart",t:"In the wreckage, a sliver of blue crystal still hums. It whispers that it could stop the flood in an hour, at a price.",c:[["Take the shard","c5",{item:"Stormshard",mist:20,trust:-1}],["Bury it in the mud","c5",{trust:1}],["Show it to the council","c5",{trust:1,gold:10}]]},
+c5:{a:"⚓",n:"Admiral Rook",t:"Imperial sails break through the rain. Admiral Rook steps ashore. “The Empire will rule the floods. Hand over every shard, and I’ll spare your islands.”",c:[["Refuse and draw steel","b5",{}],["Stall with talk (10 gold)","c6",{gold:-10},["gold",10]],["Bluff that you have a hundred shards","c6",{trust:-1}]]},
+b5:{a:"⚔️",n:"Rook’s Marines",t:"The marines charge through the shallows.",b:{n:"Imperial Marine",hp:90,d:12,w:"c6",fx:{gold:10}}},
+c6:{a:"🌊",n:"The Flood Wall",t:"The river of rain surges toward the lowest island. Only a wall of stone and will can hold it. Workers wait for your word.",c:[["Spend mist to hold the line (−20 Mist)","c7",{mist:-20,trust:2},["mist",20]],["Organize the workers","c7",{hp:-10,trust:2}],["Use the Stormshard","c7",{trust:-2,hp:-10},["item","Stormshard"]]]},
+c7:{a:"🗡️",n:"The Admiral’s Challenge",t:"Rook storms the wall at dawn. “One duel, Mist Queen. Win, and my fleet leaves. Lose, and the islands are mine.”",c:[["Accept the duel","b6",{}],["Drink a Healing Salve first","b6",{hp:25,take:"Healing Salve"},["item","Healing Salve"]],["Rally the Dry to stand beside you","b6",{trust:1}]]},
+b6:{a:"👑",n:"Admiral Rook",t:"The Admiral’s blade cuts through the rain.",b:{n:"Admiral Rook",hp:115,d:14,w:"chk2",fx:{}}},
+chk2:{route:()=>G.trust>=6?"e2_good":(G.inv.includes("Stormshard")?"e2_dark":"e2_bad")},
+e2_good:{a:"🌈",n:"The Islands Stand Together",end:"CHAPTER 2 · GOOD ENDING",t:"Rook’s fleet turns back. The council signs a charter, and the Dry hold the wall together. Kael never wears a crown, and the islands choose their own leaders."},
+e2_bad:{a:"🌊",n:"The Tide Takes the Low Isles",end:"CHAPTER 2 · BAD ENDING",t:"Rook retreats, but the council falls apart. Without trust, the flood takes the lowest islands, and Kael leaves with the survivors."},
+e2_dark:{a:"🔮",n:"The Shard’s Price",end:"CHAPTER 2 · DARK ENDING",t:"The shard stops the flood and drives off the fleet. It also begins to speak with Kael’s voice. The islands are safe, and no one dares refuse her."}
+};
+function go(id){const s=S[id];if(s.route)return go(s.route());
+ G.s=id;if(s.b)G.b={hp:s.b.hp,def:0};
+ s.end&&!s.next?wipe():save();draw()}
+function stats(){
+ const L=[["❤️ Health",G.hp,G.hp,"#c2453d"],["🌫️ Mist",G.mist,G.mist,"#8fd3e8"],["🤝 Trust",G.trust,G.trust*10,"#e0a24a"],["🪙 Gold",G.gold,0,""]];
+ $("st").innerHTML=L.map(a=>`<div class="chip"><span>${a[0]}</span><b>${a[1]}</b>${a[2]?`<i style="width:${a[2]}%;background:${a[3]}"></i>`:""}</div>`).join("")}
+function draw(){
+ const s=S[G.s],c=$("ch");stats();
+ $("art").textContent=s.a;$("nm").textContent=s.n;$("lg").textContent="";c.innerHTML="";
+ $("tx").textContent=s.t+(s.b?`\n\n${s.b.n}: ${G.b.hp} HP`:"");
+ if(s.end){
+  $("tx").innerHTML="";const b=document.createElement("div");b.className="badge";b.textContent=s.end;
+  $("tx").append(b,document.createElement("br"),s.t);
+  if(s.next)add(c,"Continue to Chapter 2",()=>{fx({hp:30,mist:20});go(s.next)});
+  add(c,"Play again",()=>{wipe();G=fresh();showStart()})}
+ else if(s.b){
+  add(c,"⚔️ Attack",()=>fight("a"));
+  add(c,"🛡️ Defend (+6 Mist)",()=>fight("d"));
+  add(c,"🌫️ Use Mist Power (−15 Mist)",()=>fight("m"),G.mist<15)}
+ else s.c.forEach(x=>add(c,(ok(x[3])?"":"🔒 ")+x[0],()=>{fx(x[2]);G.hp<=0?go("e_dead"):go(x[1])},!ok(x[3])));
+ bag()}
+function add(p,t,f,d){const b=document.createElement("button");b.textContent=t;b.disabled=!!d;b.onclick=f;p.appendChild(b)}
+function fight(a){
+ const s=S[G.s],e=G.b;let log="";
+ if(a==="a"){const d=7+rnd(6);e.hp-=d;log=`You strike for ${d}. `}
+ if(a==="d"){e.def=1;G.mist=clamp(G.mist+6);log="You brace and breathe in mist. "}
+ if(a==="m"){G.mist-=15;const d=20+rnd(6);e.hp-=d;log=`Mist surges for ${d}! `}
+ if(e.hp<=0){G.b=null;fx(s.b.fx);return go(s.b.w)}
+ let d=s.b.d-3+rnd(7);if(Math.random()<.2){d=Math.round(d*1.5);log+="Heavy strike! "}
+ if(e.def){d=Math.ceil(d/2);e.def=0}
+ G.hp=clamp(G.hp-d);log+=`${s.b.n} hits you for ${d}.`;
+ if(G.hp<=0){G.b=null;return go("e_dead")}
+ save();draw();$("lg").textContent=log}
+function bag(){
+ const b=$("bag");b.innerHTML="";
+ if(!G.inv.length){b.textContent="Nothing yet.";return}
+ G.inv.forEach(n=>{const u=USE[n];add(b,u?`${n} (use)`:n,()=>{if(!u)return;fx({[u[0]]:u[1],take:n});save();draw();$("bag").hidden=false;$("lg").textContent=`Used ${n}.`},!u)})}
+function showStart(){$("game").hidden=true;$("start").hidden=false;$("cont").hidden=!load()}
+$("go").onclick=()=>{G=fresh();$("start").hidden=true;$("game").hidden=false;go("s1")};
+$("cont").onclick=()=>{const d=load();if(!d)return;G=d;$("start").hidden=true;$("game").hidden=false;draw()};
+$("bagb").onclick=()=>{$("bag").hidden=!$("bag").hidden};
+showStart();
+</script>
+</body>
+</html>
