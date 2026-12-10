@@ -1,686 +1,176 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MIST QUEEN</title>
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:linear-gradient(#3b2a8f,#7a4ad8);color:#fff;font:700 15px system-ui,sans-serif;display:flex;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:720px;padding:6px}
+#hud{display:flex;gap:4px}
+.c{flex:1;border-radius:10px;padding:3px 4px;text-align:center;font-size:11px;background:#ffffff30}
+.c b{display:block;font-size:15px}
+#hc{background:linear-gradient(90deg,#ff5d73 var(--p,100%),#ffffff30 0)}
+#mc{background:linear-gradient(90deg,#27c4f4 var(--p,100%),#ffffff30 0)}
+canvas{width:100%;display:block;border-radius:16px;margin:6px 0;border:3px solid #fff;background:#8cd4ff}
+#ctl{display:flex;gap:6px;user-select:none;-webkit-user-select:none}
+.b{flex:1;height:60px;border:0;border-radius:16px;font:800 13px system-ui;color:#fff;background:#6c4ad9;box-shadow:0 4px #0003;touch-action:none}
+.b.j{background:#1fa86a}.b.a{background:#e8453c}.b.m{background:#13a6d6}
+.b:active{transform:translateY(3px);box-shadow:none}
+#ui{display:flex;flex-direction:column;gap:8px}
+.big{height:54px;border:0;border-radius:16px;font:800 17px system-ui;color:#fff;background:#ff7a1a;box-shadow:0 4px #0003;padding:0 14px}
+.big.g{background:#1fa86a}.big.p{background:#8a4bff}
+.big:disabled{opacity:.4}
+#bag{background:#ffffff30;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px}
+#bag button{border:0;border-radius:10px;padding:8px 10px;font:700 13px system-ui;background:#fff;color:#3b2a8f}
 [hidden]{display:none!important}
-body{
- margin:0;background:#090d20;color:white;
- font-family:Arial,Helvetica,sans-serif;
- overflow-x:hidden;touch-action:manipulation
-}
-button{
- border:0;border-radius:12px;padding:13px 20px;
- font-weight:900;font-size:15px;color:white;
- background:linear-gradient(135deg,#9b4dff,#ed4bb5);
- box-shadow:0 4px 0 #53268e;cursor:pointer
-}
-button:active{transform:translateY(3px);box-shadow:none}
-#app{max-width:1100px;margin:auto;padding:12px}
-header{text-align:center;padding:8px}
-header h1{
- margin:4px 0;font-size:clamp(30px,8vw,54px);
- letter-spacing:5px;color:#f3caff;
- text-shadow:0 0 12px #a34dff,0 0 25px #ec4db5
-}
-header p{margin:4px;color:#bfc9ff;font-size:12px;letter-spacing:3px}
-#hud{
- display:flex;justify-content:space-between;gap:8px;
- flex-wrap:wrap;margin:8px 0
-}
-.stat{
- flex:1;min-width:90px;background:#171d3b;
- border:1px solid #444c80;border-radius:10px;padding:8px;
- font-size:12px;text-align:center
-}
-.bar{height:8px;background:#343955;border-radius:8px;margin-top:5px;overflow:hidden}
-.fill{height:100%;width:100%;background:#ff5688;border-radius:8px}
-#mistFill{background:#53d9ff}
-#trustFill{background:#c28bff}
-#gameWrap{
- position:relative;width:100%;border:2px solid #8e64da;
- border-radius:14px;overflow:hidden;background:#111a37;
- box-shadow:0 0 24px #6334b866
-}
-#gameCanvas{display:block;width:100%;height:auto;aspect-ratio:900/500}
-#story{
- position:absolute;inset:0;background:#090d20ed;
- display:flex;align-items:center;justify-content:center;
- padding:14px;text-align:center
-}
-.storyCard{
- width:min(600px,100%);background:#151d42;
- border:2px solid #b77aff;border-radius:18px;
- padding:14px;box-shadow:0 0 25px #a34dff77
-}
-#storyCanvas{
- display:block;width:100%;max-height:230px;
- aspect-ratio:2/1;border-radius:12px;background:#27305c;
- margin-bottom:10px
-}
-#storyTitle{font-size:clamp(18px,4vw,26px);color:#f6caff;margin:8px}
-#dialogue{font-size:14px;line-height:1.55;color:#e0e5ff;white-space:pre-line;margin:10px 0 16px}
-#start,#ending,#gameOver{
- position:fixed;inset:0;z-index:10;
- display:flex;align-items:center;justify-content:center;
- background:linear-gradient(#090d20eF,#101637f5);
- padding:18px;text-align:center
-}
-.panel{
- width:min(520px,100%);padding:24px 18px;
- border:2px solid #a86dff;border-radius:20px;
- background:linear-gradient(145deg,#202957,#11152e);
- box-shadow:0 0 35px #984bff66
-}
-.panel h2{font-size:34px;color:#f4caff;margin:5px}
-.panel p{line-height:1.6;color:#d6dcff;font-size:14px}
-#controls{
- display:flex;justify-content:space-between;align-items:center;
- gap:10px;margin:12px 0;flex-wrap:wrap
-}
-.controlGroup{display:flex;gap:8px}
-.control{
- min-width:58px;min-height:54px;font-size:20px;
- background:linear-gradient(145deg,#354b91,#202c60);
- border:1px solid #829aff;box-shadow:0 4px 0 #111b45;
- touch-action:none;user-select:none
-}
-.control.attack{background:linear-gradient(145deg,#e65a87,#8e275d)}
-.control.mist{background:linear-gradient(145deg,#20b9d5,#245dba)}
-#hint{text-align:center;font-size:11px;color:#aeb9e9;margin:6px}
-#inventory{
- background:#151d3b;border:1px solid #4d568e;
- border-radius:10px;padding:10px;margin:8px 0;
- font-size:12px;color:#d9e2ff
-}
-#levelText{text-align:center;color:#f1d0ff;font-weight:bold;margin:7px}
-@media(max-width:500px){
- #app{padding:7px}
- .control{min-width:53px;min-height:52px;padding:8px}
- .storyCard{padding:10px}
- #dialogue{font-size:12px}
-}
 </style>
 </head>
 <body>
 <div id="app">
- <header>
-  <h1>MIST QUEEN</h1>
-  <p>RISE FROM THE MIST • CLAIM YOUR DESTINY</p>
- </header>
-
- <div id="hud">
-  <div class="stat">❤️ HEALTH
-   <div class="bar"><div id="hpFill" class="fill"></div></div>
-   <span id="hpText">100 / 100</span>
-  </div>
-  <div class="stat">💧 MIST
-   <div class="bar"><div id="mistFill" class="fill"></div></div>
-   <span id="mistText">100 / 100</span>
-  </div>
-  <div class="stat">💜 TRUST
-   <div class="bar"><div id="trustFill" class="fill"></div></div>
-   <span id="trustText">50</span>
-  </div>
-  <div class="stat">🪙 GOLD<br><strong id="goldText">0</strong></div>
- </div>
-
- <div id="levelText">LEVEL 1 — THE FORGOTTEN FOREST</div>
-
- <div id="gameWrap">
-  <canvas id="gameCanvas" width="900" height="500"></canvas>
-
-  <div id="story">
-   <div class="storyCard">
-    <canvas id="storyCanvas" width="600" height="300"></canvas>
-    <div id="storyTitle">LEVEL 1</div>
-    <div id="dialogue"></div>
-    <button id="storyButton">ENTER LEVEL ➜</button>
-   </div>
-  </div>
- </div>
-
- <div id="controls">
-  <div class="controlGroup">
-   <button class="control" id="leftBtn">◀</button>
-   <button class="control" id="rightBtn">▶</button>
-   <button class="control" id="jumpBtn">⬆</button>
-  </div>
-  <div class="controlGroup">
-   <button class="control attack" id="attackBtn">⚔</button>
-   <button class="control mist" id="mistBtn">✦</button>
-  </div>
- </div>
- <div id="hint">Move with ◀ ▶ · Jump with ⬆ · Attack with ⚔ · Use mist with ✦</div>
-
- <div id="inventory">🎒 INVENTORY: <span id="items">Moon Crystal</span></div>
+<div id="hud"><div class="c" id="lc">Level<b id="lv">1</b></div><div class="c" id="hc">❤️ Health<b id="hp">100</b></div><div class="c" id="mc">🌫️ Mist<b id="mi">60</b></div><div class="c">🤝 Trust<b id="tr">3</b></div><div class="c">🪙 Gold<b id="go">0</b></div><div class="c" id="bagb" style="background:#ffb703;color:#3b2a8f">🎒 Bag<b id="bn">0</b></div></div>
+<div id="bag" hidden></div>
+<canvas id="cv"></canvas>
+<div id="ctl" hidden><button class="b" data-k="l">◀</button><button class="b" data-k="r">▶</button><button class="b j" data-k="j">JUMP</button><button class="b a" data-k="a">ATTACK</button><button class="b m" data-k="m">MIST</button></div>
+<div id="ui"></div>
 </div>
-
-<div id="start">
- <div class="panel">
-  <h2>MIST QUEEN</h2>
-  <p>A kingdom has fallen beneath an endless mist. A young warrior must discover her hidden power, face the creatures of the darkness, and uncover the truth about her bloodline.</p>
-  <p><strong>Twenty levels. One destiny. Three possible endings.</strong></p>
-  <button id="startButton">BEGIN YOUR JOURNEY</button>
- </div>
-</div>
-
-<div id="gameOver" hidden>
- <div class="panel">
-  <h2>YOU HAVE FALLEN</h2>
-  <p>The mist has swallowed the battlefield. But your story is not over.</p>
-  <button id="retryButton">TRY AGAIN</button>
- </div>
-</div>
-
-<div id="ending" hidden>
- <div class="panel">
-  <h2 id="endingTitle">THE END</h2>
-  <p id="endingText"></p>
-  <button id="restartButton">PLAY AGAIN</button>
- </div>
-</div>
-
 <script>
-"use strict";
-
-const $ = id => document.getElementById(id);
-const canvas = $("gameCanvas");
-const ctx = canvas.getContext("2d");
-const storyCanvas = $("storyCanvas");
-const sx = storyCanvas.getContext("2d");
-
-const levels = [
- ["The Forgotten Forest","A strange mist covers the ancient forest.","A mysterious voice whispers from the trees.","You awaken in a forest you do not recognise. Your memories are broken, but a strange power burns inside you.","A creature steps from the mist. You must survive."],
- ["The Broken Bridge","A ruined bridge hangs above a deep ravine.","Something moves beneath the wooden planks.","You follow the narrow path towards the kingdom. The bridge is broken, and the mist is growing stronger.","There is no turning back."],
- ["The Whispering Lake","A silver lake reflects a sky without stars.","A shadow rises from the water.","The lake remembers every soul that has crossed it. Your reflection looks different from the girl standing beside the water.","The lake's guardian attacks."],
- ["The Moonlit Ruins","Ancient towers stand beneath a purple moon.","A forgotten warrior guards the ruins.","You discover symbols carved into the stone. They resemble the mark glowing on your hand.","The ruins will not surrender their secret easily."],
- ["The Wolf Gate","Two enormous statues guard a stone gate.","A beast watches from the darkness.","Beyond this gate lies the old kingdom. The growl behind you tells you that the gate is not the only danger.","Prepare yourself."],
- ["The Crystal Cavern","Blue crystals light a hidden underground world.","The ground begins to shake.","The crystals react to your presence. Their light enters your body, strengthening the mist within you.","A crystal beast emerges."],
- ["The Silent Village","An empty village waits beneath falling snow.","A lonely bell rings in the distance.","Every door is open, but nobody is home. A child's voice calls your name from an empty house.","You are not alone."],
- ["The Scarlet Garden","Red flowers bloom beneath a blood-red sky.","A poisonous guardian blocks your path.","The flowers release a strange perfume. Your memories return in flashes: a crown, a throne, and a promise.","The garden's keeper attacks."],
- ["The Tower of Echoes","A tall tower disappears into the clouds.","A voice repeats your deepest fear.","You climb the tower and hear voices from your past. One voice sounds like someone you once loved.","The echo becomes a monster."],
- ["The Frozen Crown","An ancient crown rests inside a frozen hall.","A guardian awakens beneath the ice.","The crown bears the same mark as your hand. You reach towards it, but the ice begins to crack.","The guardian will test your strength."],
- ["The Ashen Road","Ash falls like rain across a ruined road.","A burning creature blocks the way.","You discover the remains of an army. Their banners carry the symbol of the Mist Queen.","The road is not safe."],
- ["The Lost Library","Thousands of books fill a forgotten library.","A shadow moves between the shelves.","A book opens by itself. Its pages reveal that your power was hidden for a reason.","A guardian protects the final pages."],
- ["The Shadow Marsh","Black water covers the marshland.","Something follows beneath the surface.","The mist whispers that your enemy knows your true name. The closer you get to the castle, the stronger the whispers become.","The marsh comes alive."],
- ["The Fallen Cathedral","A broken cathedral stands beneath a storm.","A dark knight waits at the altar.","You find a painting of a queen holding a child. The child's face looks exactly like yours.","The knight draws its blade."],
- ["The Moon Palace","Silver walls shine beneath the night sky.","The palace doors open by themselves.","You enter the palace where the first Mist Queen ruled. The truth is waiting behind its throne.","A royal guardian stands in your way."],
- ["The Betrayer's Path","A narrow path winds through black mountains.","A familiar voice calls from ahead.","Someone you trusted may have betrayed the kingdom. You must decide whether your heart or your instincts will guide you.","A traitor's creature attacks."],
- ["The Blood Moon","A red moon rises over the battlefield.","The sky tears open with dark energy.","Your power surges. You finally understand why the mist chose you, but the enemy is preparing its final attack.","Stand your ground."],
- ["The Last Guardian","A giant gate blocks the road to the throne.","The final guardian refuses to move.","The kingdom is close. The guardian asks whether you seek power, revenge, or peace.","Your answer will shape the future."],
- ["The Queen's Truth","A throne room glows with silver light.","A hidden memory returns.","You remember the night the kingdom fell. The truth is more painful than any enemy you have faced.","The final battle begins."],
- ["The Final Mist","The world stands between light and darkness.","The fate of the kingdom rests in your hands.","You stand before the heart of the mist. Every battle has led to this moment. Your choices will decide the ending.","Defeat the darkness and claim your destiny."]
-];
-
-const themes = [
- ["#243c59","#8bd5c4"],["#33436b","#d4a9a4"],["#193e61","#67d5e8"],
- ["#3e315d","#b99bfa"],["#2b3455","#a8b5d7"],["#153e5d","#62d9ff"],
- ["#35445f","#d2e9ff"],["#5c2349","#ff8e9c"],["#292b59","#b8a3ff"],
- ["#284b70","#bdeaff"],["#60334b","#ffb078"],["#263a62","#8bb5ff"],
- ["#193d45","#79d6c3"],["#3c315c","#c9b4ff"],["#354d79","#e2e8ff"],
- ["#52334d","#f59ab5"],["#632d50","#ff829b"],["#283e65","#b6d8ff"],
- ["#3a315c","#d4b7ff"],["#34245f","#f4b4ff"]
-];
-
-const G = {
- level:0,hp:100,mist:100,trust:50,gold:0,
- x:100,y:0,vx:0,vy:0,onGround:true,
- items:["Moon Crystal"],facing:1,
- attackCooldown:0,mistCooldown:0,
- invulnerable:0
-};
-
-let enemy=null;
-let particles=[];
-let running=false;
-let phase="intro";
-let lastTime=0;
-let enemyAttackTimer=0;
-let keys={left:false,right:false};
-let defeated=0;
-
-function roundedRect(c,x,y,w,h,r,color){
- c.fillStyle=color;
- c.beginPath();
- c.moveTo(x+r,y);c.lineTo(x+w-r,y);
- c.quadraticCurveTo(x+w,y,x+w,y+r);
- c.lineTo(x+w,y+h-r);
- c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
- c.lineTo(x+r,y+h);
- c.quadraticCurveTo(x,y+h,x,y+h-r);
- c.lineTo(x,y+r);
- c.quadraticCurveTo(x,y,x+r,y);
- c.fill();
-}
-
-function drawGirl(c,x,y,scale=1){
- c.save();c.translate(x,y);c.scale(scale,scale);
- // shadow
- c.fillStyle="#11152b88";c.beginPath();c.ellipse(0,0,29,7,0,0,Math.PI*2);c.fill();
- // legs
- roundedRect(c,-17,-48,12,35,5,"#29345e");
- roundedRect(c,5,-48,12,35,5,"#29345e");
- // boots
- roundedRect(c,-20,-18,17,9,4,"#171a34");
- roundedRect(c,4,-18,17,9,4,"#171a34");
- // dress
- c.fillStyle="#7945b8";c.beginPath();
- c.moveTo(-17,-88);c.lineTo(17,-88);c.lineTo(28,-27);
- c.lineTo(-27,-27);c.closePath();c.fill();
- c.fillStyle="#e9a6ff";c.beginPath();
- c.moveTo(-8,-84);c.lineTo(8,-84);c.lineTo(0,-33);c.closePath();c.fill();
- // arms
- roundedRect(c,-27,-82,10,36,5,"#efc5bd");
- roundedRect(c,17,-82,10,36,5,"#efc5bd");
- // head
- c.fillStyle="#f3c8b8";c.beginPath();c.arc(0,-105,21,0,Math.PI*2);c.fill();
- // hair
- c.fillStyle="#30234b";c.beginPath();
- c.arc(0,-111,22,Math.PI,Math.PI*2);
- c.lineTo(22,-79);c.lineTo(13,-87);c.lineTo(8,-73);
- c.lineTo(-5,-86);c.lineTo(-17,-75);c.lineTo(-21,-100);c.closePath();c.fill();
- // face
- c.fillStyle="#29203c";
- c.beginPath();c.arc(-7,-105,2,0,Math.PI*2);c.arc(7,-105,2,0,Math.PI*2);c.fill();
- // glowing crown
- c.strokeStyle="#ffe7a0";c.lineWidth=3;
- c.beginPath();c.moveTo(-13,-126);c.lineTo(-9,-137);c.lineTo(0,-128);
- c.lineTo(9,-138);c.lineTo(14,-126);c.stroke();
- // mist orb
- c.shadowBlur=18;c.shadowColor="#76eaff";c.fillStyle="#8cf5ff";
- c.beginPath();c.arc(32,-70,6,0,Math.PI*2);c.fill();
- c.restore();
-}
-
-function drawMonster(c,x,y,scale=1){
- c.save();c.translate(x,y);c.scale(scale,scale);
- c.fillStyle="#12172c";c.beginPath();
- c.ellipse(0,-45,30,40,0,0,Math.PI*2);c.fill();
- c.fillStyle="#633b91";c.beginPath();
- c.moveTo(-24,-70);c.lineTo(-38,-105);c.lineTo(-8,-87);
- c.moveTo(24,-70);c.lineTo(38,-105);c.lineTo(8,-87);c.fill();
- c.fillStyle="#ff557e";
- c.beginPath();c.arc(-11,-53,5,0,Math.PI*2);c.arc(11,-53,5,0,Math.PI*2);c.fill();
- c.strokeStyle="#d8b1ff";c.lineWidth=3;
- c.beginPath();c.moveTo(-20,-22);c.lineTo(-33,0);
- c.moveTo(20,-22);c.lineTo(33,0);c.stroke();
- c.restore();
-}
-
-function drawBackground(){
- const lv=G.level;
- const t=themes[lv];
- let gradient=ctx.createLinearGradient(0,0,0,500);
- gradient.addColorStop(0,t[0]);
- gradient.addColorStop(1,"#11152d");
- ctx.fillStyle=gradient;ctx.fillRect(0,0,900,500);
-
- // moon
- ctx.fillStyle="#fff1d8";
- ctx.shadowColor="#c8caff";ctx.shadowBlur=25;
- ctx.beginPath();ctx.arc(735,92,43,0,Math.PI*2);ctx.fill();
- ctx.shadowBlur=0;
-
- // distant mountains
- ctx.fillStyle="#171e43";
- ctx.beginPath();ctx.moveTo(0,330);
- for(let x=0;x<=900;x+=100){
-  ctx.lineTo(x,230+Math.sin(x*.018+lv)*55);
- }
- ctx.lineTo(900,500);ctx.lineTo(0,500);ctx.fill();
-
- // trees
- for(let i=0;i<10;i++){
-  let x=i*105+25;
-  ctx.fillStyle="#111b35";
-  ctx.fillRect(x,230,14,190);
-  ctx.beginPath();ctx.moveTo(x-55,300);ctx.lineTo(x+7,120+i%3*20);
-  ctx.lineTo(x+68,300);ctx.fill();
- }
- // ground
- let g=ctx.createLinearGradient(0,380,0,500);
- g.addColorStop(0,"#303b64");g.addColorStop(1,"#151b39");
- ctx.fillStyle=g;ctx.fillRect(0,420,900,80);
-
- // glowing plants
- for(let i=0;i<18;i++){
-  let x=(i*67+25)%900;
-  ctx.fillStyle=t[1];ctx.globalAlpha=.6;
-  ctx.beginPath();ctx.arc(x,415+(i%3)*8,3+(i%3),0,Math.PI*2);ctx.fill();
- }
- ctx.globalAlpha=1;
-}
-
-function drawWorld(){
- drawBackground();
-
- // mist wisps
- for(let i=0;i<7;i++){
-  let x=(i*155+Date.now()*.015)%1000-50;
-  ctx.fillStyle="#a8d9ff12";
-  ctx.beginPath();ctx.ellipse(x,365+i%3*15,70,15,0,0,Math.PI*2);ctx.fill();
- }
-
- if(enemy){
-  drawMonster(ctx,enemy.x,420,1.15);
-  // enemy health
-  roundedRect(ctx,enemy.x-42,335,84,10,5,"#29253f");
-  roundedRect(ctx,enemy.x-42,335,84*Math.max(0,enemy.hp/enemy.max),10,5,"#ff537e");
- }
- drawGirl(ctx,G.x,420-G.y,1.05);
-
- // attack flash
- if(G.attackCooldown>10){
-  ctx.strokeStyle="#fff2a6";ctx.lineWidth=7;
-  ctx.beginPath();
-  ctx.arc(G.x+G.facing*42,365,38,-1,1);ctx.stroke();
- }
- for(const p of particles){
-  ctx.globalAlpha=Math.max(0,p.life/35);
-  ctx.fillStyle=p.color;
-  ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
- }
- ctx.globalAlpha=1;
-
- if(!running && phase==="intro"){
-  ctx.fillStyle="#ffffff22";ctx.fillRect(0,0,900,500);
- }
-}
-
-function drawStory(level,type){
- const t=themes[level];
- const grad=sx.createLinearGradient(0,0,600,300);
- grad.addColorStop(0,t[0]);grad.addColorStop(1,"#151b3c");
- sx.fillStyle=grad;sx.fillRect(0,0,600,300);
-
- // background scenery
- sx.fillStyle="#11182e";
- for(let i=0;i<7;i++){
-  sx.beginPath();
-  sx.moveTo(i*100-30,230);
-  sx.lineTo(i*100+40,70+(i%3)*25);
-  sx.lineTo(i*100+110,230);
-  sx.fill();
- }
- sx.fillStyle="#30395f";sx.fillRect(0,230,600,70);
-
- // moon
- sx.fillStyle="#fff0c9";sx.beginPath();sx.arc(485,65,30,0,Math.PI*2);sx.fill();
-
- // characters
- drawGirl(sx,215,270,.9);
- drawMonster(sx,405,270,.85);
-
- // glowing story particles
- for(let i=0;i<22;i++){
-  sx.fillStyle=i%2?"#b9f4ff":"#ffe4a8";
-  sx.globalAlpha=.3+(i%4)*.15;
-  sx.beginPath();sx.arc((i*83+level*19)%600,(i*47)%260,2+i%3,0,Math.PI*2);sx.fill();
- }
- sx.globalAlpha=1;
-
- sx.fillStyle="#ffffff";
- sx.font="bold 13px Arial";
- sx.fillText(type==="intro"?"THE JOURNEY CONTINUES":"BATTLE COMPLETE",18,25);
-}
-
-function updateStats(){
- $("hpFill").style.width=G.hp+"%";
- $("mistFill").style.width=G.mist+"%";
- $("trustFill").style.width=G.trust+"%";
- $("hpText").textContent=Math.ceil(G.hp)+" / 100";
- $("mistText").textContent=Math.ceil(G.mist)+" / 100";
- $("trustText").textContent=G.trust;
- $("goldText").textContent=G.gold;
- $("items").textContent=G.items.join(", ");
- $("levelText").textContent="LEVEL "+(G.level+1)+" — "+levels[G.level][0].toUpperCase();
-}
-
-function beginIntro(){
- running=false;
- phase="intro";
- const data=levels[G.level];
- $("story").hidden=false;
- $("storyTitle").textContent="LEVEL "+(G.level+1)+": "+data[0];
- $("dialogue").textContent=data[3]+"\n\n"+data[4];
- $("storyButton").textContent="ENTER LEVEL ➜";
- drawStory(G.level,"intro");
- drawWorld();
-}
-
-function storyNext(){
- if(phase==="intro"){
-  $("story").hidden=true;
-  startLevel();
- }else if(phase==="outro"){
-  $("story").hidden=true;
-  if(G.level===19){
-   showEnding();
-  }else{
-   G.level++;
-   G.hp=Math.min(100,G.hp+12);
-   G.mist=Math.min(100,G.mist+15);
-   beginIntro();
-  }
- }
-}
-
-function startLevel(){
- phase="play";
- $("story").hidden=true;
- G.x=100;G.y=0;G.vx=0;G.vy=0;
- G.onGround=true;
- G.attackCooldown=0;G.mistCooldown=0;
- G.invulnerable=0;
- const lv=G.level;
- enemy={
-  x:690,hp:55+lv*9,max:55+lv*9,
-  speed:1.0+lv*.055
- };
- enemyAttackTimer=0;
- particles=[];
- running=true;
- updateStats();
- drawWorld();
-}
-
-function finishLevel(){
- if(!running)return;
- running=false;
- phase="outro";
- defeated++;
- G.gold+=20+G.level*3;
- G.trust=Math.min(100,G.trust+2);
- if(G.level===4)G.items.push("Wolf Emblem");
- if(G.level===9)G.items.push("Frozen Crown");
- if(G.level===14)G.items.push("Moon Key");
- updateStats();
-
- $("story").hidden=false;
- $("storyTitle").textContent="LEVEL "+(G.level+1)+" COMPLETED!";
- $("dialogue").textContent=
-  "The enemy has fallen. The mist around you begins to glow.\n\n"+
-  "You earned "+(20+G.level*3)+" gold. Your journey continues.";
- $("storyButton").textContent=G.level===19?"DISCOVER YOUR ENDING ➜":"CONTINUE ➜";
- drawStory(G.level,"outro");
-}
-
-function showEnding(){
- $("ending").hidden=false;
- let title,text;
- if(G.trust>=75){
-  title="THE QUEEN OF LIGHT";
-  text="You chose compassion even when darkness surrounded you. The mist becomes a beautiful light, and the kingdom rises again. The people bow to their new queen.";
- }else if(G.trust>=45){
-  title="THE MIST QUEEN";
-  text="You defeated the darkness and claimed the throne. The kingdom survives, but the mist remains part of your power. Your reign will be remembered.";
- }else{
-  title="THE SHADOW QUEEN";
-  text="The battles changed you. You defeated your enemies, but the darkness became part of your soul. A new kingdom rises beneath your shadow.";
- }
- $("endingTitle").textContent=title;
- $("endingText").textContent=text;
-}
-
-function gameOver(){
- running=false;
- phase="dead";
- $("gameOver").hidden=false;
-}
-
-function addParticles(x,y,color,count=10){
- for(let i=0;i<count;i++){
-  particles.push({
-   x,y,vx:(Math.random()-.5)*7,
-   vy:(Math.random()-.5)*7,
-   life:25+Math.random()*15,
-   size:2+Math.random()*4,color
-  });
- }
-}
-
-function attack(){
- if(!running||G.attackCooldown>0)return;
- G.attackCooldown=18;
- if(enemy && Math.abs(enemy.x-G.x)<115){
-  enemy.hp-=18;
-  addParticles(enemy.x,365,"#ffe49b",9);
-  if(enemy.hp<=0)finishLevel();
- }
-}
-
-function useMist(){
- if(!running||G.mistCooldown>0||G.mist<25)return;
- G.mist-=25;
- G.mistCooldown=55;
- addParticles(G.x,350,"#7beaff",28);
- if(enemy && Math.abs(enemy.x-G.x)<240){
-  enemy.hp-=32;
-  if(enemy.hp<=0)finishLevel();
- }
- updateStats();
-}
-
-function jump(){
- if(!running||!G.onGround)return;
- G.vy=13;
- G.onGround=false;
-}
-
-function update(dt){
- if(!running)return;
- const step=Math.min(dt/16.67,2);
-
- if(keys.left){G.vx=-4.2;G.facing=-1}
- else if(keys.right){G.vx=4.2;G.facing=1}
- else G.vx*=.78;
-
- G.x+=G.vx*step;
- G.x=Math.max(28,Math.min(872,G.x));
-
- G.vy-=.65*step;
- G.y+=G.vy*step;
- if(G.y<=0){G.y=0;G.vy=0;G.onGround=true}
-
- if(G.attackCooldown>0)G.attackCooldown-=step;
- if(G.mistCooldown>0)G.mistCooldown-=step;
- if(G.invulnerable>0)G.invulnerable-=step;
-
- if(enemy){
-  const distance=G.x-enemy.x;
-  if(Math.abs(distance)>60){
-   enemy.x+=Math.sign(distance)*enemy.speed*step;
-  }
-  enemy.x=Math.max(35,Math.min(865,enemy.x));
-
-  enemyAttackTimer+=dt;
-  if(enemyAttackTimer>1350 && Math.abs(distance)<90 && G.invulnerable<=0){
-   G.hp-=7;
-   G.invulnerable=45;
-   enemyAttackTimer=0;
-   addParticles(G.x,360,"#ff668a",8);
-   updateStats();
-   if(G.hp<=0){G.hp=0;updateStats();gameOver()}
-  }
- }
-
- for(const p of particles){
-  p.x+=p.vx*step;p.y+=p.vy*step;p.life-=step;
- }
- particles=particles.filter(p=>p.life>0);
-}
-
-function loop(time){
- const dt=time-lastTime||16.67;
- lastTime=time;
- update(dt);
- drawWorld();
- requestAnimationFrame(loop);
-}
-
-function bindHold(id,key){
- const el=$(id);
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
-  try{el.setPointerCapture(e.pointerId)}catch(_){}
- });
- const stop=e=>{e.preventDefault();keys[key]=false};
- el.addEventListener("pointerup",stop);
- el.addEventListener("pointercancel",stop);
- el.addEventListener("lostpointercapture",()=>{keys[key]=false});
-}
-
-bindHold("leftBtn","left");
-bindHold("rightBtn","right");
-
-$("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
-$("attackBtn").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
-$("mistBtn").addEventListener("pointerdown",e=>{e.preventDefault();useMist()});
-
-$("storyButton").addEventListener("click",storyNext);
-
-$("startButton").addEventListener("click",()=>{
- $("start").style.display="none";
- G.level=0;G.hp=100;G.mist=100;G.trust=50;G.gold=0;
- G.items=["Moon Crystal"];defeated=0;
- updateStats();
- beginIntro();
-});
-
-$("retryButton").addEventListener("click",()=>{
- $("gameOver").hidden=true;
- G.hp=100;G.mist=Math.max(40,G.mist);
- startLevel();
-});
-
-$("restartButton").addEventListener("click",()=>{
- $("ending").hidden=true;
- G.level=0;G.hp=100;G.mist=100;G.trust=50;G.gold=0;
- G.items=["Moon Crystal"];defeated=0;
- updateStats();
- beginIntro();
-});
-
-document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;
- if(e.key==="ArrowUp"||e.key===" ")jump();
- if(e.key.toLowerCase()==="j")attack();
- if(e.key.toLowerCase()==="k")useMist();
-});
-document.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
-});
-
-updateStats();
-drawStory(0,"intro");
-drawWorld();
+const cv=document.getElementById("cv"),g=cv.getContext("2d"),W=640,H=360,GY=300,$=i=>document.getElementById(i),sn=Math.sin;cv.width=W;cv.height=H;
+const fr=(a,b,c,d)=>g.fillRect(a,b,c,d),ci=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()},tri=(a,b,c,d,e,f)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.lineTo(e,f);g.fill()},el=(a,b,rx,ry)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill()};
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+// name, scenery, sky top, sky bottom, ground, enemies (g goblin, w wraith, b bat, k knight), boss
+const LV=[["Lumen Village","village","#4cc3ff","#d6f3ff","#5fcf5a","ggg",0],["Village Under Attack","village","#ff9f6e","#ffe0a8","#6ec84f","wwww",0],["Emerald Forest","forest","#6fe0a0","#e0ffd6","#2fae5a","gggg",0],["Golden Market","market","#ffd36e","#fff1c2","#e9b64a","bbbb",0],["Goblin King’s Gate","market","#ffb347","#ffe9a8","#d99a2b","gg",1],["Glow River","river","#5ab0ff","#c7f0ff","#4fd0c0","wwwww",0],["Snowy Pass","snow","#9fd8ff","#f0faff","#ffffff","kkk",0],["Frozen Peaks","snow","#7fc1ff","#e7f5ff","#e9f6ff","bbbbbb",0],["Crystal Ice Cave","cave","#6f5be0","#b9a8ff","#7fe3ff","kkkk",0],["Frost Warden","snow","#b3a3ff","#e6f2ff","#dff1ff","kk",2],["Golden Dunes","desert","#ffb86b","#ffe7b0","#f2c35c","gggggg",0],["Moon Oasis","desert","#ff8fa3","#ffd9a8","#f0b64a","wwwww",0],["Cloud Islands","sky","#4fb6ff","#d9f3ff","#ffffff","bbbbbb",0],["Storm Clouds","sky","#8a7bff","#d3c9ff","#e6e0ff","wwwwww",0],["Sky Dragon","sky","#ff9ac2","#ffe3f0","#fff1fa","bb",3],["Purple Castle Gate","castle","#a77bff","#f0d9ff","#8f5fd6","kkkkk",0],["Castle Halls","castle","#c26bff","#ffd1f5","#b57be8","gkgkgk",0],["Crystal Dungeon","cave","#4b2fa8","#9f7cff","#58e0d0","wwwwww",0],["Tower Stairs","castle","#ff7ad9","#ffe0f5","#d28cff","kkkkkk",0],["Sovereign’s Hall","castle","#ffcf5a","#ffe9f9","#ffb03b","ww",4]];
+const PO={kael:{skin:"#ffd6b0",hair:"#8a3ffc",cloth:"#19c5b3",cape:"#ff4f7b",pants:"#5a3fb0"},mom:{skin:"#f3c19a",hair:"#7a4a2a",cloth:"#ff9a3c",pants:"#a05a2c"},zara:{skin:"#d8a47f",hair:"#3a3a58",cloth:"#7d86b8",cape:"#4a5280",pants:"#3a3a58"},brakka:{skin:"#8d5a3b",hair:"#d63c2b",cloth:"#f2b705",pants:"#7a4a2a",big:1},kemi:{skin:"#f1c27d",hair:"#1fa8a0",cloth:"#b45bd6",pants:"#6a3a8a"},dusk:{skin:"#c68e6a",hair:"#1a1a2e",cloth:"#2f9e6b",cape:"#1f6f4a",pants:"#1a1a2e"},ilvane:{skin:"#f4d7e6",hair:"#fff3ff",cloth:"#7a2cd0",cape:"#3d1480",pants:"#3d1480",crown:1}};
+// c: cast, p: lines [speaker index, text], ch: choice, q: after-level caption
+const SC=[
+{c:["kael","mom"],p:[[1,"Kael, the mist is thick tonight. Keep your glow hidden."],[0,"I will, Mama. I’m just fetching water!"]],q:"Kael reached the stream, but smoke rose over the village."},
+{c:["kael","!w"],p:[[1,"The glowing girl... bring her to us!"],[0,"Not today, mist monsters!"]],q:"The monsters fled. The whole village cheered for Kael."},
+{c:["kael","!d"],p:[[1,"I am Ember. The Empire burns my forest, little queen."],[0,"I’ll help you, Ember!"]],ch:["Ember looks hungry.",["Share your bread (+2 Trust)",{trust:2}],["Ask for a reward (+20 Gold)",{gold:20,trust:-1}]],q:"Ember bowed her great head. A new friend!"},
+{c:["kael","kemi"],p:[[1,"Psst! I forge passes. The Empire hunts Mist Queens."],[0,"Then let’s be quick."]],q:"Kemi slipped her a golden pass."},
+{c:["kael","!g"],p:[[1,"No one passes my gate!"],[0,"Then I’ll go through you."]],q:"The Goblin King fell. The market gate swung open."},
+{c:["kael","zara"],p:[[1,"I’m Zara. I can teach you to use the mist."],[0,"Then teach me!"]],ch:["Zara offers a lesson.",["Train hard (+30 Mist)",{mist:30}],["Rest by the river (+30 Health)",{hp:30}]],q:"The river glowed as Kael learned to breathe the mist."},
+{c:["kael","brakka"],p:[[1,"I carry the pack. You carry the hope."],[0,"Deal. Stay close!"]],q:"Brakka’s laugh echoed across the snow."},
+{c:["kael","!b"],p:[[1,"Screeech!"],[0,"Frost bats! Hold on tight!"]],q:"The last bat flapped away into the clouds."},
+{c:["kael","dusk"],p:[[1,"Quiet. The Warden’s knights are close."],[0,"Then we move like shadows."]],ch:["Dusk spots a hidden path.",["Take the quiet path (+1 Trust)",{trust:1}],["Smash through (+15 Gold)",{gold:15}]],q:"They slipped out of the ice cave into the light."},
+{c:["kael","!k"],p:[[1,"I am Warden Corvane. Mist Queens end here."],[0,"Not this one!"]],q:"Corvane’s armor cracked. The way north was open."},
+{c:["kael","kemi"],p:[[1,"Dunes ahead. Bandits everywhere!"],[0,"I’ll handle them."]],q:"Kemi cheered. “Best heist partner ever!”"},
+{c:["kael","zara"],p:[[1,"This old key glows with mist."],[0,"What do you think it opens?"]],ch:["A glowing key.",["Keep it (Queen’s Sigil)",{item:"Queen’s Sigil",trust:1}],["Sell it (+40 Gold)",{gold:40}]],q:"The oasis shimmered under the moon."},
+{c:["kael","brakka"],p:[[1,"Floating islands! Don’t look down."],[0,"I never do!"]],q:"Cloud by cloud, the Tower came closer."},
+{c:["kael","!w"],p:[[1,"The storm belongs to us..."],[0,"Then I’ll take it back."]],q:"The clouds parted and sunlight poured through."},
+{c:["kael","!d"],p:[[1,"I am Vorr, hunter of the Empire!"],[0,"Ember was kinder."]],q:"Vorr crashed down. The sky was safe at last."},
+{c:["kael","!k"],p:[[1,"The castle gate is sealed!"],[0,"Not for long."]],q:"The purple gates swung open."},
+{c:["kael","kemi"],p:[[1,"Kael... I told the Sovereign about you. I’m so sorry."],[0,"Kemi..."]],ch:["Kemi is crying.",["Forgive her (+2 Trust)",{trust:2}],["Walk away (−2 Trust)",{trust:-2}]],q:"The castle halls rang with echoes."},
+{c:["kael","dusk"],p:[[1,"The crystals sing when you’re near."],[0,"It’s the Stormheart calling."]],q:"The crystals lit the way."},
+{c:["kael","zara"],p:[[1,"Go. I’ll hold the stairs."],[0,"Zara, no!"]],ch:["Zara holds the stairs.",["Fight beside her (+2 Trust, −20 Health)",{hp:-20,trust:2}],["Run to the top (−1 Trust)",{trust:-1}]],q:"Kael reached the top, alone."},
+{c:["kael","ilvane"],p:[[1,"Free rain tears islands apart. I keep the peace."],[0,"You keep it with fear."]],q:"Ilvane fell. The Stormheart glowed, waiting."}];
+const ENDS={good:{bg:12,c:["kael","zara","!d"],t:"GOOD ENDING: Rain fell on every island. Kael’s friends cheered. The Dry were free!"},bad:{bg:17,c:["kael"],t:"BAD ENDING: Power surged in. Kael became the new Sovereign, and the islands feared her."},alone:{bg:17,c:["kael"],t:"BAD ENDING: The crystal shattered, but Kael stood alone."},secret:{bg:5,c:["kael","zara","kemi"],t:"SECRET ENDING: The sigil glowed. Kael opened the mist for everyone, and one bright sky belonged to all!"}};
+// ---- drawing ----
+const rep=(cx,p,w,f)=>{const o=-((cx*p)%w);for(let i=-1;i<W/w+2;i++)f(o+i*w,i)};
+const tree=(x,y,h,c)=>{g.fillStyle="#7a4a2a";fr(x-3,y-h*.3,6,h*.3);g.fillStyle=c;tri(x-h*.32,y-h*.25,x,y-h,x+h*.32,y-h*.25);tri(x-h*.26,y-h*.5,x,y-h*1.15,x+h*.26,y-h*.5)};
+const M={
+hill(c,cx){g.globalAlpha=.5;g.fillStyle=c;rep(cx,.15,320,o=>el(o+160,GY+30,210,110));g.globalAlpha=1;rep(cx,.4,120,(o,i)=>tree(o+50,GY,70+(i&1)*25,"#2fae44"))},
+village(c,cx){M.hill(c,cx);rep(cx,.5,230,(o,i)=>{g.fillStyle="#fff1d6";fr(o+40,GY-46,70,46);g.fillStyle=["#ff5d73","#ffb703","#3a86ff"][((i%3)+3)%3];tri(o+32,GY-46,o+75,GY-86,o+118,GY-46);g.fillStyle="#8a5a2c";fr(o+65,GY-26,18,26);g.fillStyle="#7fd6ff";fr(o+92,GY-34,12,12)})},
+forest(c,cx){g.fillStyle="rgba(255,255,200,.25)";rep(cx,.1,160,o=>tri(o+60,0,o+20,GY,o+120,GY));rep(cx,.3,80,(o,i)=>tree(o+40,GY,150+(i%3)*20,"#1f9d55"));rep(cx,.55,100,(o,i)=>tree(o+30,GY,110+(i%2)*30,"#3ed27a"))},
+market(c,cx){g.fillStyle="#fff7";ci(520,70,40);rep(cx,.5,210,(o,i)=>{g.fillStyle="#8a5a2c";fr(o+30,GY-70,5,70);fr(o+140,GY-70,5,70);for(let k=0;k<6;k++){g.fillStyle=k%2?"#fff":"#ff4d6d";fr(o+30+k*19,GY-80,19,20)}g.fillStyle="#d9902f";fr(o+45,GY-26,80,26);g.fillStyle=["#e63946","#ffd166","#06d6a0"][((i%3)+3)%3];ci(o+60,GY-34,8);ci(o+100,GY-34,8)});rep(cx,.5,40,(o,i)=>{g.fillStyle=["#ff4d6d","#ffd166","#4cc9f0"][((i%3)+3)%3];tri(o,40+sn(i)*3,o+20,40,o+10,58)})},
+river(c,cx){M.hill(c,cx);g.save();g.shadowColor="#6ff";g.shadowBlur=24;g.fillStyle="#30dcff";fr(0,GY-34,W,34);g.restore();g.fillStyle="#fffa";rep(cx,.9,70,(o,i)=>el(o+20+sn(t*2+i)*8,GY-20+(i%3)*8,16,3))},
+snow(c,cx){rep(cx,.2,300,(o,i)=>{g.fillStyle="#bcd8ff";tri(o,GY,o+150,70+(i&1)*40,o+300,GY);g.fillStyle="#fff";tri(o+110,110+(i&1)*40,o+150,70+(i&1)*40,o+190,110+(i&1)*40)});g.fillStyle="#fff";for(let i=0;i<40;i++)ci((i*97+t*30)%W,(i*53+t*50)%GY,2)},
+desert(c,cx){g.fillStyle="#fff8";ci(480,80,48);g.fillStyle="#e0a43c";rep(cx,.3,420,o=>tri(o+120,GY,o+210,GY-110,o+300,GY));g.fillStyle="#f6c76a";rep(cx,.25,340,o=>el(o+170,GY+40,230,90))},
+cave(c,cx){rep(cx,.3,90,(o,i)=>{g.fillStyle=["#ff6ad5","#6af0ff","#b28dff"][((i%3)+3)%3];g.globalAlpha=.85;tri(o,GY,o+20,GY-60-(i%3)*30,o+45,GY);tri(o+10,0,o+30,50+(i%4)*15,o+60,0);g.globalAlpha=1})},
+sky(c,cx){g.fillStyle="#fff";rep(cx,.15,260,(o,i)=>{el(o+80,70+(i&1)*30,70,22);el(o+130,60+(i&1)*30,50,22)});rep(cx,.45,300,(o,i)=>{g.fillStyle="#9a6a3a";tri(o+60,GY-110,o+110,GY-60,o+160,GY-110);g.fillStyle="#4ad66d";el(o+110,GY-112,56,10);tree(o+110,GY-112,50,"#1f9d55")})},
+castle(c,cx){rep(cx,.3,360,(o,i)=>{g.fillStyle="#5f35b0";fr(o+40,GY-120,60,120);fr(o+240,GY-150,60,150);fr(o+100,GY-80,140,80);g.fillStyle="#ff5fa2";tri(o+30,GY-120,o+70,GY-180,o+110,GY-120);tri(o+230,GY-150,o+270,GY-215,o+310,GY-150);g.fillStyle="#ffe14d";fr(o+62,GY-100,12,18);fr(o+262,GY-130,12,18);fr(o+160,GY-60,14,20);g.fillStyle="#ff8800";fr(o+270,GY-230,3,18);tri(o+273,GY-230,o+295,GY-224,o+273,GY-216)})}};
+function bg(L,cx){const gr=g.createLinearGradient(0,0,0,GY);gr.addColorStop(0,L[2]);gr.addColorStop(1,L[3]);g.fillStyle=gr;fr(0,0,W,H);M[L[1]](L[4],cx);g.fillStyle=L[4];fr(0,GY,W,H-GY);g.fillStyle="rgba(0,0,0,.12)";fr(0,GY+16,W,H);g.fillStyle="rgba(255,255,255,.35)";rep(cx,1,48,o=>{tri(o,GY,o+6,GY-8,o+12,GY)})}
+function person(o,px,py,s,dir,t,a){g.save();g.translate(px,py);g.scale(s*dir,s);const w=a.w?sn(t*13):0,B=o.big?1.15:1;
+ if(o.cape){g.fillStyle=o.cape;g.beginPath();g.moveTo(-5,-44);g.quadraticCurveTo(-28-(a.w?10:0)+sn(t*7)*4,-26,-22+sn(t*8)*5,-4+sn(t*6)*3);g.lineTo(-3,-14);g.fill()}
+ g.lineCap="round";g.lineWidth=7;g.strokeStyle=o.pants;const lg=q=>{g.beginPath();g.moveTo(0,-18);g.lineTo(sn(q)*13,-18+Math.cos(q)*17);g.stroke();g.fillStyle="#6b3a1e";ci(sn(q)*13,-1+Math.cos(q)*0,4)};
+ g.save();g.translate(-3,0);lg(a.air?.9:w*.7);g.restore();lg(a.air?-.4:-w*.7);
+ g.fillStyle=o.cloth;g.beginPath();g.moveTo(-10*B,-46);g.lineTo(10*B,-46);g.lineTo(14*B,-16);g.lineTo(-14*B,-16);g.closePath();g.fill();g.fillStyle="rgba(255,255,255,.4)";fr(-10*B,-32,20*B,4);
+ g.strokeStyle=o.skin;g.lineWidth=5;g.beginPath();g.moveTo(6,-42);
+ if(a.atk){g.lineTo(24,-42);g.stroke();g.save();g.translate(24,-42);g.rotate(-1.4+a.atk*2.6);g.strokeStyle="#e8f6ff";g.lineWidth=5;g.beginPath();g.moveTo(0,0);g.lineTo(34,0);g.stroke();g.strokeStyle="#ffd23f";g.lineWidth=3;g.beginPath();g.moveTo(0,-6);g.lineTo(0,6);g.stroke();g.restore();g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=4;g.beginPath();g.arc(24,-42,38,-1.4,-1.4+a.atk*2.6);g.stroke()}
+ else if(a.talk){g.lineTo(18,-54+sn(t*8)*6);g.stroke()}else{g.lineTo(6+w*9,-26);g.stroke()}
+ g.fillStyle=o.hair;g.beginPath();g.ellipse(-4,-50,13,15,0,0,7);g.fill();g.beginPath();g.moveTo(-12,-56);g.quadraticCurveTo(-26+sn(t*5)*4,-38,-17+sn(t*6)*5,-22);g.lineTo(-3,-44);g.fill();
+ g.fillStyle=o.skin;ci(0,-54,12.5);g.fillStyle=o.hair;g.beginPath();g.arc(0,-56,13.5,Math.PI*1.02,Math.PI*1.98);g.lineTo(8,-60);g.fill();
+ g.fillStyle="#2b1b3a";if((t%3.4)<.12){fr(0,-54,5,2);fr(7,-54,5,2)}else{el(3,-54,2.3,3.3);el(10,-54,2.3,3.3);g.fillStyle="#fff";ci(3.8,-55.5,1);ci(10.8,-55.5,1)}
+ g.fillStyle="rgba(255,100,130,.55)";ci(8,-48,2.8);g.fillStyle="#a0334f";g.strokeStyle="#a0334f";g.lineWidth=1.6;if(a.talk&&sn(t*16)>0)el(7,-46,2.6,2.8);else{g.beginPath();g.arc(7,-48,3.2,.2,2.9);g.stroke()}
+ if(o.crown){g.fillStyle="#ffd23f";tri(-9,-66,-6,-77,-3,-66);tri(-3,-66,0,-79,3,-66);tri(3,-66,6,-77,9,-66);fr(-9,-67,18,4)}
+ g.restore()}
+function mon(k,px,py,s,dir,t,hurt,col){g.save();g.translate(px,py);g.scale(s*dir,s);const w=sn(t*9);if(hurt)g.globalAlpha=.55;
+ if(k=="g"){g.fillStyle="#3b8f2c";fr(-9+w*3,-14,7,14);fr(2-w*3,-14,7,14);g.fillStyle="#5dbb3f";rr(-12,-40,24,28,8);g.fill();g.fillStyle="#8b5a2b";fr(-12,-26,24,5);g.fillStyle="#7ad24f";ci(0,-50,13);tri(-11,-54,-25,-62-w*2,-10,-44);tri(11,-54,25,-62-w*2,10,-44);g.fillStyle="#fff";ci(-5,-52,4);ci(5,-52,4);g.fillStyle="#c00";ci(-4,-52,2);ci(6,-52,2);g.fillStyle="#fff";tri(-5,-43,-3,-39,-1,-43);tri(2,-43,4,-39,6,-43);g.save();g.translate(16,-34);g.rotate(-.8+w*.5);g.fillStyle="#8b5a2b";fr(-3,-26,7,28);ci(0,-28,8);g.restore()}
+ else if(k=="w"){g.save();g.shadowColor="#c9a8ff";g.shadowBlur=18;g.fillStyle="#b38cff";g.beginPath();g.arc(0,-40,17,Math.PI,0);for(let i=0;i<=4;i++)g.lineTo(17-i*8.5,-8+sn(t*6+i)*6*(i%2?1:-1));g.fill();g.restore();g.fillStyle="#fff";el(-6,-42,5,7);el(7,-42,5,7);g.fillStyle="#3a1a7a";ci(-5,-41,2.5);ci(8,-41,2.5);g.strokeStyle="#b38cff";g.lineWidth=4;g.beginPath();g.moveTo(14,-34);g.quadraticCurveTo(28,-30+w*6,32,-42);g.stroke()}
+ else if(k=="b"){g.fillStyle="#6b3fa0";const f=sn(t*16);g.save();g.scale(1,.5+.5*Math.abs(f)+.2);tri(-6,-30,-34,-44,-14,-18);tri(6,-30,34,-44,14,-18);g.restore();el(0,-26,10,12);tri(-8,-34,-6,-44,-2,-35);tri(8,-34,6,-44,2,-35);g.fillStyle="#ff3b3b";ci(-4,-28,2.5);ci(4,-28,2.5);g.fillStyle="#fff";tri(-3,-20,-2,-16,-1,-20)}
+ else if(k=="k"){g.fillStyle="#6a7aa8";fr(-9+w*3,-16,8,16);fr(2-w*3,-16,8,16);g.fillStyle="#9fb4e8";rr(-13,-44,26,30,6);g.fill();g.fillStyle="#d4dcf5";ci(0,-54,13);g.fillStyle="#9fb4e8";fr(-13,-58,26,8);tri(-13,-58,-20,-74,-8,-58);tri(13,-58,20,-74,8,-58);g.fillStyle="#ff4d6d";tri(-3,-66,0,-82,3,-66);g.fillStyle="#222";fr(-9,-56,18,4);g.fillStyle="#ffcf3f";fr(-6,-56,4,4);fr(2,-56,4,4);g.fillStyle="#3a86ff";rr(-22,-44,11,22,4);g.fill();g.save();g.translate(14,-34);g.rotate(-.7+w*.4);g.fillStyle="#e8f6ff";fr(-2,-34,5,34);g.fillStyle="#b8860b";fr(-6,-2,13,4);g.restore()}
+ else if(k=="d"){const c=col||"#3cc47c";g.fillStyle=c;g.save();g.translate(-8,-40);g.rotate(-.3+sn(t*5)*.5);tri(0,0,-46,-40,-10,-6);tri(0,0,-30,-60,10,-10);g.restore();el(0,-30,34,22);g.fillStyle="#ffe08a";el(6,-26,22,14);g.fillStyle=c;g.beginPath();g.moveTo(-28,-26);g.quadraticCurveTo(-60,-10+w*6,-52,-34);g.lineTo(-28,-34);g.fill();rr(14,-62,14,36,6);g.fill();el(34,-64,20,13);tri(24,-74,22,-92,32,-74);tri(38,-74,40,-92,46,-72);fr(-18,-10,9,10);fr(8,-10,9,10);g.fillStyle="#fff";ci(40,-68,4);g.fillStyle="#222";ci(41,-68,2);if(sn(t*2)>.6){g.fillStyle="#ffb703";ci(62,-62,8);ci(74,-62,5);g.fillStyle="#ff4d00";ci(60,-62,5)}}
+ else if(k=="q"){g.save();g.shadowColor="#c9a8ff";g.shadowBlur=26;g.fillStyle="rgba(190,140,255,.45)";ci(0,-40,40+sn(t*4)*3);g.restore();person(PO.ilvane,0,0,1,1,t,{w:1})}
+ g.restore()}
+// ---- game state ----
+let S,st="title",t=0,cam=0,P,E=[],K=[],PR=[],FX=[],plats=[],LEN=0,sc=null,keys={},ct=0,aid=0;
+const sv=()=>{try{localStorage.setItem("mq3",JSON.stringify(S))}catch(e){}},ld=()=>{try{return JSON.parse(localStorage.getItem("mq3"))}catch(e){return null}};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fxS(f){for(const k in f){const v=f[k];if(k=="item")S.inv.push(v);else if(k=="hp")S.hp=cl(S.hp+v,1,100);else if(k=="mist")S.mist=cl(S.mist+v,0,100);else if(k=="trust")S.trust=cl(S.trust+v,0,10);else S.gold=Math.max(0,S.gold+v)}}
+function rs(n){let s=n*9301+49297;return()=>(s=(s*9301+49297)%233280)/233280}
+function mk(k,x,b){const B={g:[2,55,8,1,0],w:[2,70,8,1,1],b:[1,110,6,.9,1],k:[4,60,12,1.1,0]}[k]||[0,0,0,1,0];
+ const e={k,x,hp:B[0],spd:B[1],dmg:B[2]*(1+S.lv*.03),s:B[3],fly:B[4],ph:Math.random()*6,dir:-1,y:GY,ha:0,fl:0,w:22};
+ e.by=B[4]?GY-60-Math.random()*50:GY;if(b){const T={1:["g",14,15,1.8,0],2:["k",20,18,1.8,0],3:["d",26,20,1.5,1],4:["q",34,22,1.7,1]}[b];Object.assign(e,{k:T[0],hp:T[1],mh:T[1],dmg:T[2],s:T[3],fly:T[4],boss:1,spd:75,w:40,by:T[4]?GY-70:GY})}e.y=e.by;return e}
+function startLevel(){const L=LV[S.lv],r=rs(S.lv+1);LEN=1500+S.lv*70;P={x:60,y:GY,vx:0,vy:0,dir:1,atk:0,inv:0,on:1,jt:0};E=[];K=[];PR=[];FX=[];plats=[];
+ for(let i=0;i<4+S.lv%3;i++)plats.push([300+i*(LEN-500)/5+r()*80,GY-75-r()*40,110]);
+ L[5].split("").forEach((c,i)=>E.push(mk(c,450+i*(LEN-800)/L[5].length+r()*60)));if(L[6])E.push(mk("",LEN-320,L[6]));
+ for(let i=0;i<16;i++)K.push({t:"c",x:200+r()*(LEN-300),y:GY-20-(r()<.3?90:0)});for(let i=0;i<2;i++)K.push({t:"h",x:500+r()*(LEN-700),y:GY-20});for(let i=0;i<3;i++)K.push({t:"o",x:400+r()*(LEN-600),y:GY-20});K.push({t:"x",x:LEN/2+r()*200,y:GY-14});
+ st="play";ui()}
+function burst(x,y,c,n){for(let i=0;i<n;i++)FX.push({x,y,vx:(Math.random()-.5)*300,vy:-Math.random()*250,l:.6,c})}
+function hit(e,d){e.hp-=d;e.fl=.25;e.x+=P.dir*16;burst(e.x,e.y-30,"#ffd23f",8);if(e.hp<=0){E.splice(E.indexOf(e),1);S.gold+=e.boss?50:5;burst(e.x,e.y-30,"#fff",18);if(e.boss)S.inv.push("Healing Salve")}}
+function upd(dt){const m=(keys.r?1:0)-(keys.l?1:0);P.vx=m*215;if(m)P.dir=m;
+ if(keys.jt>t&&P.on){P.vy=-560;P.on=0;keys.jt=0}
+ if(keys.at>t&&P.atk<=0){P.atk=.28;aid++;keys.at=0}
+ if(keys.mt>t&&S.mist>=20){S.mist-=20;PR.push({x:P.x+P.dir*30,y:P.y-40,vx:P.dir*520,l:1.2});burst(P.x,P.y-40,"#6af0ff",10);keys.mt=0}
+ P.vy+=1500*dt;P.x=cl(P.x+P.vx*dt,20,LEN+60);const oy=P.y;P.y+=P.vy*dt;P.on=0;if(P.y>=GY){P.y=GY;P.vy=0;P.on=1}
+ plats.forEach(p=>{if(P.vy>=0&&P.x>p[0]-8&&P.x<p[0]+p[2]+8&&P.y>=p[1]&&oy<=p[1]+4){P.y=p[1];P.vy=0;P.on=1}});
+ P.atk=Math.max(0,P.atk-dt);P.inv=Math.max(0,P.inv-dt);S.mist=Math.min(100,S.mist+3*dt);cam=cl(P.x-W*.4,0,LEN+120-W);
+ E.forEach(e=>{const dx=P.x-e.x;e.dir=dx>0?1:-1;e.fl=Math.max(0,e.fl-dt);if(Math.abs(dx)<480)e.x+=e.dir*e.spd*dt;else e.x+=sn(t+e.ph)*e.spd*dt*.5;if(e.fly)e.y=e.by+sn(t*3+e.ph)*22;
+  const dy=(P.y-30)-(e.y-30*e.s);if(P.atk>0&&e.ha!=aid&&dx*P.dir>-12&&dx*P.dir<78+e.w*e.s*.4&&Math.abs(dy)<60*e.s){e.ha=aid;hit(e,1)}
+  if(Math.abs(dx)<e.w*e.s*.6+10&&Math.abs(dy)<28*e.s+16&&P.inv<=0){S.hp-=e.dmg;P.inv=1;P.vy=-300;P.x-=e.dir*45;burst(P.x,P.y-30,"#ff4d6d",10)}});
+ PR.forEach(p=>{p.x+=p.vx*dt;p.l-=dt;E.slice().forEach(e=>{if(p.l>0&&Math.abs(p.x-e.x)<30*e.s&&Math.abs(p.y-(e.y-30*e.s))<50*e.s){hit(e,4);p.l=0;burst(p.x,p.y,"#6af0ff",16)}})});PR=PR.filter(p=>p.l>0);
+ K=K.filter(k=>{if(Math.abs(P.x-k.x)<24&&Math.abs((P.y-30)-k.y)<40){if(k.t=="c")S.gold+=3;else if(k.t=="h")S.hp=Math.min(100,S.hp+25);else if(k.t=="o")S.mist=Math.min(100,S.mist+25);else S.inv.push(Math.random()<.5?"Healing Salve":"Mist Vial");burst(k.x,k.y,"#fff",8);return false}return true});
+ FX.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt;f.l-=dt});FX=FX.filter(f=>f.l>0);
+ if(S.hp<=0){st="over";ui()}else if(P.x>=LEN-30&&!E.some(e=>e.boss)){st="clear";ct=0;S.gold+=25;burst(P.x,P.y-40,"#ffd23f",40);sv()}}
+// ---- rendering ----
+function wrapT(s,w){const a=s.split(" "),l=[];let c="";a.forEach(q=>{if(g.measureText(c+q).width>w&&c){l.push(c.trim());c=""}c+=q+" "});l.push(c.trim());return l}
+function bubble(cx,y,text){g.font="700 16px system-ui,sans-serif";const L=wrapT(text,230),bw=250,bh=L.length*21+18,bx=cl(cx-bw/2,8,W-bw-8);g.fillStyle="#fff";g.strokeStyle="#3b2a8f";g.lineWidth=3;g.beginPath();g.moveTo(cx-10,y+bh-2);g.lineTo(cx,y+bh+18);g.lineTo(cx+10,y+bh-2);g.fill();g.stroke();rr(bx,y,bw,bh,14);g.fill();g.stroke();g.fillStyle="#fff";fr(cx-8,y+bh-4,16,6);g.fillStyle="#2b1b5a";L.forEach((s,i)=>g.fillText(s,bx+12,y+26+i*21))}
+function banner(text,y,c){g.font="800 16px system-ui,sans-serif";const L=wrapT(text,400);const h=L.length*21+16;g.fillStyle=c||"#ffd23f";rr(90,y,460,h,14);g.fill();g.strokeStyle="#fff";g.lineWidth=3;g.stroke();g.fillStyle="#3b2a8f";L.forEach((s,i)=>g.fillText(s,106,y+26+i*21))}
+function drawScene(){const L=LV[sc.bg!=null?sc.bg:sc.i];bg(L,t*25);let cast=sc.cast;const n=cast.length,xs=n==1?[320]:n==2?[170,470]:[110,320,530],sp=st=="title"||sc.post||sc.fin||sc.end||sc.ch==1?-1:sc.d.p[sc.li][0];
+ cast.forEach((k,i)=>{const px=xs[i],dir=px<320?1:-1,y=GY+36+sn(t*3+i)*2,sy=2.1;if(k[0]=="!")mon(k[1],px,y,sy*(k[1]=="d"?.8:1),dir,t,0,k[1]=="d"&&sc.i==14?"#e4503c":0);else person(PO[k],px,y,sy,dir||1,t+i,{talk:sp==i})});
+ if(sp>=0)bubble(xs[sp],14,sc.d.p[sc.li][1]);else if(sc.ch==1)banner(sc.d.ch[0],20,"#fff");else if(sc.post)banner(sc.d.q,20);else if(sc.end)banner(sc.t,16);else if(sc.fin)banner("The Stormheart glows before you. Choose Kael’s fate.",20);
+ if(st=="title"){g.save();g.textAlign="center";g.font="900 62px system-ui,sans-serif";g.lineWidth=8;g.strokeStyle="#3b2a8f";g.strokeText("MIST QUEEN",320,90);const lg=g.createLinearGradient(0,40,0,100);lg.addColorStop(0,"#fff27a");lg.addColorStop(1,"#ff7ad9");g.fillStyle=lg;g.fillText("MIST QUEEN",320,90);g.font="700 16px system-ui,sans-serif";g.fillStyle="#fff";g.fillText("A glowing girl. A hunting Empire. One bright adventure.",320,118);g.restore()}}
+function drawW(){const L=LV[S.lv];bg(L,cam);g.save();g.translate(-cam,0);
+ plats.forEach(p=>{g.fillStyle="#9a6a3a";rr(p[0],p[1],p[2],14,6);g.fill();g.fillStyle="#4ad66d";rr(p[0],p[1]-3,p[2],8,4);g.fill()});
+ const bossUp=E.some(e=>e.boss),pr=1+.08*sn(t*5);g.save();g.translate(LEN,GY);g.shadowColor=bossUp?"#999":"#ffe14d";g.shadowBlur=24;g.fillStyle=bossUp?"#8886":"#ffe14d88";el(0,-50,26*pr,50);g.restore();g.fillStyle="#fff";g.font="800 14px system-ui";g.fillText(bossUp?"Beat the boss!":"GO!",LEN-30,GY-110);
+ K.forEach(k=>{const b=sn(t*4+k.x)*4;if(k.t=="c"){g.fillStyle="#ffd23f";el(k.x,k.y+b,8*Math.abs(sn(t*5+k.x))+1,8)}else if(k.t=="h"){g.fillStyle="#ff4d6d";ci(k.x-5,k.y+b-4,6);ci(k.x+5,k.y+b-4,6);tri(k.x-11,k.y+b-1,k.x+11,k.y+b-1,k.x,k.y+b+12)}else if(k.t=="o"){g.save();g.shadowColor="#6ff";g.shadowBlur=14;g.fillStyle="#6af0ff";ci(k.x,k.y+b,9);g.restore()}else{g.fillStyle="#a0642c";rr(k.x-14,k.y-10,28,22,4);g.fill();g.fillStyle="#ffd23f";fr(k.x-3,k.y-2,6,6)}});
+ E.forEach(e=>{if(e.x<cam-80||e.x>cam+W+80)return;mon(e.k,e.x,e.y,e.s,e.dir,t+e.ph,e.fl>0,e.k=="d"?"#e4503c":0);if(e.boss){g.fillStyle="#0007";fr(e.x-40,e.y-110*e.s*.7,80,8);g.fillStyle="#ff4d6d";fr(e.x-39,e.y-109*e.s*.7,78*e.hp/e.mh,6)}else if(e.hp<e.mh||0){}});
+ if(!(P.inv>0&&sn(t*50)>0))person(PO.kael,P.x,P.y,1.15,P.dir,t,{w:Math.abs(P.vx)>1&&P.on,air:!P.on,atk:P.atk>0?1-P.atk/.28+.01:0});
+ PR.forEach(p=>{g.save();g.shadowColor="#6ff";g.shadowBlur=20;g.fillStyle="#9af6ff";ci(p.x,p.y,13+sn(t*30)*3);g.fillStyle="#fff";ci(p.x,p.y,6);g.restore()});FX.forEach(f=>{g.globalAlpha=Math.max(0,f.l*1.6);g.fillStyle=f.c;ci(f.x,f.y,3.5)});g.globalAlpha=1;g.restore();
+ g.fillStyle="#0005";rr(8,8,230,24,10);g.fill();g.fillStyle="#fff";g.font="800 14px system-ui";g.fillText("Lv "+(S.lv+1)+": "+L[0],18,25)}
+function draw(){if(st=="title"||st=="scene"||st=="final"||st=="end")drawScene();else{drawW();if(st=="over"){g.fillStyle="#3b0a4acc";fr(0,0,W,H);g.textAlign="center";g.fillStyle="#fff";g.font="900 52px system-ui";g.fillText("GAME OVER",320,180);g.textAlign="left"}if(st=="clear"){g.textAlign="center";g.fillStyle="#fff";g.strokeStyle="#3b2a8f";g.lineWidth=8;g.font="900 48px system-ui";g.strokeText("LEVEL CLEAR!",320,170);g.fillText("LEVEL CLEAR!",320,170);g.textAlign="left"}}}
+// ---- ui & flow ----
+function btn(txt,f,c,d){const b=document.createElement("button");b.className="big "+(c||"");b.textContent=txt;b.disabled=!!d;b.onclick=f;$("ui").appendChild(b)}
+function hud(){if(!S)return;$("lv").textContent=S.lv+1;$("hp").textContent=Math.ceil(S.hp);$("mi").textContent=Math.floor(S.mist);$("tr").textContent=S.trust;$("go").textContent=S.gold;$("bn").textContent=S.inv.length;$("hc").style.setProperty("--p",S.hp+"%");$("mc").style.setProperty("--p",S.mist+"%")}
+function bagUI(){const b=$("bag");b.innerHTML="";if(!S||!S.inv.length){b.textContent="Your bag is empty. Open chests to find items!";return}S.inv.forEach((n,i)=>{const x=document.createElement("button");x.textContent=n=="Healing Salve"?"💊 Healing Salve (+40 ❤️)":n=="Mist Vial"?"🧪 Mist Vial (+40 🌫️)":"🔑 "+n;x.onclick=()=>{if(n=="Healing Salve")S.hp=Math.min(100,S.hp+40);else if(n=="Mist Vial")S.mist=Math.min(100,S.mist+40);else return;S.inv.splice(i,1);sv();bagUI()};b.appendChild(x)})}
+function ui(){$("ui").innerHTML="";$("ctl").hidden=st!="play";
+ if(st=="title"){btn("▶ START",()=>begin(0));if(ld())btn("CONTINUE",()=>begin(1),"p")}
+ else if(st=="scene"){if(sc.ch==1)sc.d.ch.slice(1).forEach((c,i)=>btn(c[0],()=>{fxS(c[1]);sc.ch=2;sv();startLevel()},i?"p":"g"));else btn(sc.post?"NEXT ▶":sc.li<sc.d.p.length-1?"NEXT ▶":"PLAY ▶",nxt)}
+ else if(st=="over")btn("↻ REPLAY LEVEL",()=>{S.hp=100;S.mist=60;startLevel()});
+ else if(st=="final"){btn("💥 Destroy the Stormheart",()=>fin(S.trust>=6?"good":"alone"),"g");btn("👑 Take its power",()=>fin("bad"),"p");btn("✨ Speak the Queen’s Word",()=>fin("secret"),"",!S.inv.includes("Queen’s Sigil"))}
+ else if(st=="end")btn("PLAY AGAIN",()=>{st="title";S=null;ui()})}
+function begin(c){S=c&&ld()?ld():{hp:100,mist:60,trust:3,gold:0,inv:[],lv:0};pre()}
+function pre(){const d=SC[S.lv];sc={d,i:S.lv,li:0,post:0,ch:0,cast:d.c};st="scene";ui()}
+function nxt(){if(sc.post){S.lv++;sv();if(S.lv>19){S.lv=19;st="final";sc={d:SC[19],i:19,fin:1,cast:["kael"],post:0,li:0};return ui()}return pre()}
+ if(sc.li<sc.d.p.length-1){sc.li++;return ui()}if(sc.d.ch){sc.ch=1;return ui()}startLevel()}
+function fin(k){const e=ENDS[k];st="end";sc={d:SC[19],i:19,bg:e.bg,end:1,t:e.t,cast:e.c,post:0,li:0};try{localStorage.removeItem("mq3")}catch(x){}ui()}
+let last=0;function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;t+=dt;if(st=="play")upd(dt);if(st=="clear"){ct+=dt;if(ct>1.6){const d=SC[S.lv];sc={d,i:S.lv,post:1,li:0,cast:d.c.filter(c=>c[0]!="!"),ch:0};if(sc.cast[0]!="kael"||sc.cast.length<1)sc.cast=["kael"];st="scene";ui()}}
+ if(st=="title"){sc=sc||{d:SC[0],i:0,li:0,cast:["kael","mom"],post:0,ch:0}}draw();hud();requestAnimationFrame(loop)}
+sc={d:SC[0],i:0,li:0,cast:["kael","mom","dusk"],post:0,ch:2,bg:3};ui();
+const K0={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"},KP={ArrowUp:"jt",KeyW:"jt",Space:"jt",KeyZ:"at",KeyJ:"at",KeyX:"mt",KeyK:"mt"};
+addEventListener("keydown",e=>{if(K0[e.code])keys[K0[e.code]]=1;if(KP[e.code]){keys[KP[e.code]]=t+.18;e.preventDefault()}});addEventListener("keyup",e=>{if(K0[e.code])keys[K0[e.code]]=0});
+document.querySelectorAll(".b").forEach(b=>{const k=b.dataset.k,pk={j:"jt",a:"at",m:"mt"}[k];b.addEventListener("pointerdown",e=>{e.preventDefault();pk?keys[pk]=t+.18:keys[k]=1});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{if(!pk)keys[k]=0}))});
+$("bagb").onclick=()=>{$("bag").hidden=!$("bag").hidden;bagUI()};
 requestAnimationFrame(loop);
 </script>
 </body>
