@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mist Queen: Smash &amp; Learn</title>
+<style>
+:root{--ink:#1d1450;--teal:#2de2c9;--sun:#ffc83d;--cream:#fff8e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#3b2a8f,#7a4ad8);color:var(--cream);
+ font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:column}
+#top{display:flex;gap:8px;align-items:center}
+.ib{width:42px;height:42px;border:0;border-radius:14px;background:#ffffff2a;color:#fff;font-size:19px}
+#prog{flex:1;text-align:center;font-weight:800;font-size:14px;opacity:.9}
+#prompt{margin:6px 0 0;text-align:center;background:var(--sun);color:var(--ink);border-radius:18px;padding:8px 12px;font-weight:900;font-size:clamp(17px,4.6vw,24px);box-shadow:0 4px 0 #0004}
+canvas{display:block;width:100%;max-width:min(100%,calc((100dvh - 230px) * 4 / 3));aspect-ratio:4/3;margin:8px auto;border-radius:18px;border:3px solid #fff;background:#8cd4ff}
+#ctl{display:flex;gap:6px;margin-top:auto}
+.b{flex:1;height:64px;border:0;border-radius:16px;font:800 12px ui-rounded,system-ui;color:#fff;background:#6c4ad9;box-shadow:0 4px #0003;touch-action:none}
+.b.j{background:#1fa86a}.b.a{background:#e8453c}.b.m{background:#13a6d6}
+.b:active{transform:translateY(3px);box-shadow:none}
+#ov{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px 30px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#1d1450f0,#3a2a9af0)}
+#ov[hidden]{display:none}
+h1{margin:4px 0 2px;font-size:clamp(34px,10vw,56px);line-height:1;text-align:center;letter-spacing:-1px;background:linear-gradient(#fff27a,#ff9ad9);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0005)}
+.sub{margin:4px 0 12px;opacity:.85;text-align:center}
+.grp{width:100%;max-width:600px;margin:18px 0 8px;font-weight:900;font-size:20px}
+.grid{width:100%;max-width:600px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lv{border:0;border-radius:20px;padding:12px;background:var(--c);color:var(--ink);text-align:left;font:inherit;box-shadow:0 5px 0 #0005}
+.lv:active{transform:translateY(4px);box-shadow:none}
+.lv .ic{font-size:32px}.lv b{display:block;font-size:16px;margin-top:2px}.lv small{opacity:.75;font-weight:700}
+.lv .st{display:block;margin-top:4px;font-size:14px;letter-spacing:2px}
+.big{border:0;border-radius:18px;padding:14px 22px;margin:6px;background:var(--teal);color:var(--ink);font:900 18px ui-rounded,system-ui;box-shadow:0 5px 0 #0004}
+.big.o{background:var(--sun)}.big.g{background:#ffffff30;color:#fff}
+.res{margin:auto;text-align:center}.res .stars{font-size:54px;letter-spacing:6px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><button class="ib" id="back">⬅</button><div id="prog"></div><button class="ib" id="bm">🎵</button><button class="ib" id="bs">🔊</button></div>
+ <div id="prompt"></div>
+ <canvas id="cv"></canvas>
+ <div id="ctl"><button class="b" data-k="l">◀</button><button class="b" data-k="r">▶</button><button class="b j" data-k="j">JUMP</button><button class="b a" data-k="a">SMASH</button><button class="b m" data-k="m">MIST</button></div>
+</div>
+<div id="ov"></div>
+
+<script>
+/* =======================================================================
+   MIST QUEEN: SMASH & LEARN  (KG1 to Primary 6)
+   Kael runs, jumps and smashes the letters, numbers and answers.
+   Easy edit areas are marked  >>> EDIT HERE <<<
+   ======================================================================= */
+
+/* >>> EDIT HERE: picture words for A to Z  [word, emoji]  (emojis must all be different) */
+const WORDS=[["Apple","🍎"],["Ball","⚽"],["Cat","🐱"],["Dog","🐶"],["Egg","🥚"],["Fish","🐟"],["Goat","🐐"],["Hat","🎩"],["Ice","🧊"],["Juice","🧃"],["Kite","🪁"],["Lion","🦁"],["Moon","🌙"],["Nose","👃"],["Orange","🍊"],["Pig","🐷"],["Queen","👑"],["Rabbit","🐰"],["Sun","☀️"],["Tree","🌳"],["Umbrella","☂️"],["Van","🚐"],["Watch","⌚"],["X-ray","💀"],["Yo-yo","🪀"],["Zebra","🦓"]];
+/* >>> EDIT HERE: 3-letter words */
+const W3=[["cat","🐱"],["dog","🐶"],["sun","☀️"],["hat","🎩"],["pig","🐷"],["bus","🚌"],["bed","🛏️"],["bat","🦇"],["pen","🖊️"],["box","📦"],["fox","🦊"],["hen","🐔"],["ant","🐜"],["bee","🐝"],["cow","🐮"],["owl","🦉"],["key","🔑"],["bag","🎒"],["map","🗺️"],["car","🚗"]];
+const COLORS=[["red","#e53935"],["blue","#1e88e5"],["green","#43a047"],["yellow","#fdd835"],["orange","#fb8c00"],["purple","#8e24aa"],["pink","#ec407a"],["brown","#6d4c41"],["black","#212121"]];
+const SH=[["circle","⭕"],["square","🟦"],["triangle","🔺"],["star","⭐"],["heart","❤️"],["diamond","🔶"]];
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+/* >>> EDIT HERE: spelling lists for each class */
+const SPELL={
+ p1:["said","they","have","with","some","come","play","like","when","went","girl","boy"],
+ p2:["because","friend","people","school","would","could","where","there","water","again","every","house"],
+ p3:["through","thought","different","beautiful","favourite","believe","answer","bought","enough","early","library","strange"],
+ p4:["separate","knowledge","necessary","environment","island","guard","weight","naughty","promise","calendar","century","describe"],
+ p5:["accommodate","conscience","embarrass","definitely","exaggerate","parliament","rhythm","secretary","thorough","vegetable","yacht","queue"],
+ p6:["acquire","committee","desperate","especially","harass","immediate","muscle","neighbour","occasion","privilege","recommend","sufficient"]};
+const OPP=[["hot","cold"],["big","small"],["up","down"],["fast","slow"],["happy","sad"],["day","night"],["open","close"],["hard","soft"],["old","new"],["full","empty"],["early","late"],["near","far"]];
+const PLU=[["child","children"],["mouse","mice"],["foot","feet"],["man","men"],["tooth","teeth"],["goose","geese"],["leaf","leaves"],["knife","knives"],["woman","women"],["wolf","wolves"],["baby","babies"],["box","boxes"]];
+
+/* >>> EDIT HERE: the levels. L(class, name, subtitle, icon, type, options). Order = level order. */
+const GC={"KG 1":"#ff7a8a","KG 2":"#ffa94d","Primary 1":"#2de2c9","Primary 2":"#5cc8ff","Primary 3":"#9b8cff","Primary 4":"#d17bff","Primary 5":"#ff7ac6","Primary 6":"#ffd54a"};
+const L=(g,name,sub,ic,type,o={})=>({g,name,sub,ic,type,...o});
+const LEVELS=[
+ L("KG 1","A to Z","Smash A, B, C...","🔤","abc"),
+ ...[[1,10],[11,20],[21,30],[31,40],[41,50],[51,60],[61,70],[71,80],[81,90],[91,100]].map(([a,b])=>L("KG 1",a+" to "+b,"Smash and spell","🔢","num",{from:a,to:b})),
+ L("KG 1","A for Apple","Smash the picture","🍎","pic"),
+ L("KG 2","abc","Small letters","🔡","abcs"),
+ L("KG 2","Big and small","A becomes a","🔠","bigsmall"),
+ L("KG 2","3-letter words","Cat, dog, sun","🐱","words3"),
+ L("KG 2","Colours","Find the colour","🎨","colors"),
+ L("KG 2","Shapes","Circle, star, heart","⭐","shapes"),
+ L("KG 2","Count it","How many? 1 to 5","🍎","count",{max:5}),
+ L("Primary 1","Count more","1 to 10","🐥","count",{max:10}),
+ L("Primary 1","Add to 10","Plus sums","➕","math",{op:"+",a:[1,9],b:[1,9],max:10}),
+ L("Primary 1","Take away","Minus sums","➖","math",{op:"-",a:[2,10],b:[1,5]}),
+ L("Primary 1","What comes next?","Before and after","🔟","next",{max:20}),
+ L("Primary 1","Days of the week","Mon, Tue, Wed","📅","seqlist",{list:DAYS}),
+ L("Primary 1","First words","Spelling","✏️","spell",{list:SPELL.p1}),
+ L("Primary 2","Add to 20","Plus sums","➕","math",{op:"+",a:[5,12],b:[3,9],max:20}),
+ L("Primary 2","Take away to 20","Minus sums","➖","math",{op:"-",a:[10,20],b:[3,9]}),
+ L("Primary 2","Skip counting","2s, 5s and 10s","🦘","skip",{steps:[2,5,10]}),
+ L("Primary 2","Opposites","Hot or cold?","🔄","pairs",{pairs:OPP,ask:"Opposite of "}),
+ L("Primary 2","Months","January to December","🗓️","seqlist",{list:MONTHS}),
+ L("Primary 2","Spelling","Class 2 words","✏️","spell",{list:SPELL.p2}),
+ L("Primary 3","Times 2 and 3","Tables","✖️","math",{op:"×",a:[2,3],b:[1,10]}),
+ L("Primary 3","Times 4 and 5","Tables","✖️","math",{op:"×",a:[4,5],b:[1,10]}),
+ L("Primary 3","Add 2-digits","Bigger sums","➕","math",{op:"+",a:[11,59],b:[11,39]}),
+ L("Primary 3","Take away 2-digits","Bigger minus","➖","math",{op:"-",a:[30,99],b:[11,29]}),
+ L("Primary 3","Plurals","One or many","🐭","pairs",{pairs:PLU,ask:"Plural of "}),
+ L("Primary 3","Spelling","Class 3 words","✏️","spell",{list:SPELL.p3}),
+ L("Primary 4","Times 6 and 7","Tables","✖️","math",{op:"×",a:[6,7],b:[1,12]}),
+ L("Primary 4","Times 8 and 9","Tables","✖️","math",{op:"×",a:[8,9],b:[1,12]}),
+ L("Primary 4","Times 11 and 12","Tables","✖️","math",{op:"×",a:[11,12],b:[2,12]}),
+ L("Primary 4","Division","Share equally","➗","math",{op:"÷",b:[2,9],q:[2,9]}),
+ L("Primary 4","Spelling","Class 4 words","✏️","spell",{list:SPELL.p4}),
+ L("Primary 5","Big multiplying","Two digits","✖️","math",{op:"×",a:[11,25],b:[2,9]}),
+ L("Primary 5","3-digit adding","Hundreds","➕","math",{op:"+",a:[100,500],b:[100,400]}),
+ L("Primary 5","Fractions","Half, third, quarter","🍕","frac"),
+ L("Primary 5","Percentages","10%, 25%, 50%","💯","pct"),
+ L("Primary 5","Spelling","Class 5 words","✏️","spell",{list:SPELL.p5}),
+ L("Primary 6","Squares","7² and square roots","🟪","sq"),
+ L("Primary 6","Area and perimeter","Rectangles","📐","rect"),
+ L("Primary 6","Order of sums","BODMAS","🧮","bodmas"),
+ L("Primary 6","Big division","Share more","➗","math",{op:"÷",b:[6,12],q:[6,15]}),
+ L("Primary 6","Spelling","Class 6 words","✏️","spell",{list:SPELL.p6})
+];
+
+/* ---------- basics ---------- */
+const cv=document.getElementById("cv"),g=cv.getContext("2d"),W=480,H=360,GY=300,$=i=>document.getElementById(i),sn=Math.sin;
+(function(){const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)})();
+const rnd=n=>Math.floor(Math.random()*n),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ri=([a,b])=>a+rnd(b-a+1);
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),smp=(a,n)=>sh(a).slice(0,n);
+const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),abc=ABC.map(c=>c.toLowerCase());
+const ON="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "),TN="_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const numWord=n=>n<20?ON[n]:n==100?"one hundred":TN[n/10|0]+(n%10?"-"+ON[n%10]:"");
+const fr=(a,b,c,d)=>g.fillRect(a,b,c,d),ci=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()},tri=(a,b,c,d,e,f)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.lineTo(e,f);g.fill()},el=(a,b,rx,ry)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill()};
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
+/* ---------- sound: music box tune, happy sounds, child-like voice ---------- */
+let AC,noSound=false,noMusic=false,VOICE=null;
+const ac=()=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume();return AC};
+function tone(f,d,type="sine",v=.12,when=0,slide){if(noSound&&type!="box")return;const a=ac(),o=a.createOscillator(),n=a.createGain(),t0=a.currentTime+when;o.type=type=="box"?"sine":type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);n.gain.setValueAtTime(v,t0);n.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(n);n.connect(a.destination);o.start(t0);o.stop(t0+d)}
+const sfx={swing:()=>tone(1100,.14,"sawtooth",.05,0,260),jump:()=>tone(420,.18,"sine",.1,0,900),mist:()=>tone(300,.4,"sawtooth",.06,0,1400),good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,"triangle",.14,i*.07)),bad:()=>{tone(300,.18,"triangle",.1,0,180);tone(220,.25,"triangle",.1,.12,140)},win:()=>[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,.28,"triangle",.14,i*.11))};
+const TUNE=[0,0,7,7,9,9,7,null,5,5,4,4,2,2,0,null,7,7,5,5,4,4,2,null,7,7,5,5,4,4,2,null,0,0,7,7,9,9,7,null,5,5,4,4,2,2,0,null];let mi=0;
+setInterval(()=>{if(!AC||noMusic||noSound)return;const n=TUNE[mi++%TUNE.length];if(n==null)return;const f=523.25*Math.pow(2,n/12);tone(f,.7,"box",.045);tone(f*2,.4,"box",.015)},400);
+function pickVoice(){if(!("speechSynthesis" in window))return;const v=speechSynthesis.getVoices();VOICE=v.find(x=>/^en/i.test(x.lang)&&/(samantha|karen|tessa|moira|fiona|zira|female|google uk english female|google us english)/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(txt,cb,rate=.82){let done=false;const fin=()=>{if(!done){done=true;cb&&cb()}};
+ if(noSound||!("speechSynthesis" in window)){setTimeout(fin,700);return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);if(VOICE)u.voice=VOICE;u.rate=rate;u.pitch=1.75;u.volume=1;u.onend=fin;u.onerror=fin;setTimeout(fin,4000);speechSynthesis.speak(u)}
+const PRAISE=["Great job!","Super!","Well done!","Wow, you did it!","Amazing!"];
+
+/* ---------- saved progress ---------- */
+let SAVE={};try{SAVE=JSON.parse(localStorage.getItem("slashlearn2")||"{}")}catch(e){}
+const saveP=()=>{try{localStorage.setItem("slashlearn2",JSON.stringify(SAVE))}catch(e){}};
+
+/* ---------- question builders (each round = one thing to smash) ---------- */
+const mk=(o,tgt,wr,fl={})=>({...o,tgt:{t:tgt,...fl},dis:()=>({t:wr[rnd(wr.length)],...fl})});
+const wrongs=(a,ex=[])=>[...new Set([a-1,a+1,a-2,a+2,a+10,a-10,...ex])].filter(v=>v>=0&&v!=a);
+function misspell(w){for(let k=0;k<30;k++){const a=[...w],i=1+rnd(Math.max(1,a.length-1)),m=rnd(4);let r;
+ if(m==0&&a.length>3){[a[i-1],a[i]]=[a[i],a[i-1]];r=a.join("")}
+ else if(m==1&&a.length>3){a.splice(i,1);r=a.join("")}
+ else if(m==2){a.splice(i,0,a[i-1]);r=a.join("")}
+ else{const j=a.findIndex((c,q)=>q>0&&"aeiou".includes(c));if(j>0){a[j]="aeiou"[rnd(5)];r=a.join("")}}
+ if(r&&r!=w)return r}return w+"e"}
+function build(l){const R=[],T=l.type,add=(o,t,wr,fl)=>R.push(mk(o,t,wr,fl));
+ const numR=(o,ans,ex)=>add({...o,word:ans<=100?numWord(ans).toUpperCase():"",big:""+ans},""+ans,wrongs(ans,ex).map(String));
+ if(T=="abc")ABC.forEach(c=>add({prompt:"Smash the letter "+c,speak:"Smash the letter "+c,intro:c,word:"",big:c},c,ABC));
+ if(T=="abcs")ABC.forEach(c=>{const s=c.toLowerCase();add({prompt:"Smash the small letter "+s,speak:"Smash the small letter "+c,intro:c,word:"",big:s},s,abc)});
+ if(T=="bigsmall")smp(ABC,10).forEach(c=>{const s=c.toLowerCase();add({prompt:"Big "+c+" has a small letter. Smash it!",speak:"Smash the small letter for big "+c,intro:c+" is big. Small is "+s,word:"",big:s},s,abc)});
+ if(T=="pic")ABC.forEach((c,i)=>{const[w,e]=WORDS[i];add({prompt:"Smash the picture that starts with "+c,speak:"Smash the picture that starts with "+c,intro:c+" for "+w,word:w.toUpperCase(),big:e,bigE:1},e,WORDS.map(x=>x[1]),{e:1})});
+ if(T=="words3")smp(W3,10).forEach(([w,e])=>add({prompt:"Smash the "+w.toUpperCase(),speak:"Smash the "+w,intro:w,word:w.toUpperCase(),big:e,bigE:1},e,W3.map(x=>x[1]),{e:1}));
+ if(T=="colors")smp(COLORS,8).forEach(([n,h])=>add({prompt:"Smash the "+n.toUpperCase()+" one",speak:"Smash the "+n+" one",intro:n,word:n.toUpperCase(),big:"",bigCol:h},h,COLORS.map(x=>x[1]),{col:1}));
+ if(T=="shapes")sh([...SH,...SH]).slice(0,10).forEach(([n,e])=>add({prompt:"Smash the "+n.toUpperCase(),speak:"Smash the "+n,intro:n,word:n.toUpperCase(),big:e,bigE:1},e,SH.map(x=>x[1]),{e:1}));
+ if(T=="count")for(let i=0;i<10;i++){const n=1+rnd(l.max),em=["🍎","⭐","🐥","🎈","🍪","🐟"][rnd(6)];numR({prompt:em.repeat(n)+"  How many?",speak:"How many can you count?",intro:"There are "+n},n)}
+ if(T=="num")for(let n=l.from;n<=l.to;n++)numR({prompt:"Smash "+n,speak:"Smash "+n,intro:""+n},n);
+ if(T=="math")for(let i=0;i<10;i++){let a,b,ans;const op=l.op,sp={"+":"plus","-":"minus","×":"times","÷":"divided by"}[op];
+  if(op=="÷"){b=ri(l.b);ans=ri(l.q);a=b*ans}else{a=ri(l.a);b=ri(l.b);if(op=="+"){for(let k=0;k<40&&l.max&&a+b>l.max;k++){a=ri(l.a);b=ri(l.b)}ans=a+b}else if(op=="-"){if(b>a)[a,b]=[b,a];ans=a-b}else ans=a*b}
+  numR({prompt:a+" "+op+" "+b+" = ?",speak:a+" "+sp+" "+b+" equals what?",intro:a+" "+sp+" "+b+" equals "+ans},ans,op=="×"?[a*(b+1),a*(b-1)]:[])}
+ if(T=="skip")for(let i=0;i<10;i++){const st=l.steps[i%l.steps.length],s=st*rnd(6),q=[s,s+st,s+2*st],ans=s+3*st;numR({prompt:q.join(", ")+", ?",speak:"What comes next? "+q.join(", "),intro:"The next number is "+ans},ans,[ans+st,ans-st])}
+ if(T=="next")for(let i=0;i<10;i++){const n=2+rnd(l.max-2),af=rnd(2)==0,ans=af?n+1:n-1;numR({prompt:"What comes "+(af?"after ":"before ")+n+"?",speak:"What comes "+(af?"after ":"before ")+n+"?",intro:ans+" comes "+(af?"after ":"before ")+n},ans)}
+ if(T=="seqlist")for(let i=0;i<10;i++){const k=rnd(l.list.length),af=rnd(2)==0,n=l.list.length,ans=l.list[(k+(af?1:n-1))%n];add({prompt:"What comes "+(af?"after ":"before ")+l.list[k]+"?",speak:"What comes "+(af?"after ":"before ")+l.list[k]+"?",intro:ans+" comes "+(af?"after ":"before ")+l.list[k],word:ans.toUpperCase(),big:"⭐",bigE:1},ans,l.list)}
+ if(T=="frac")for(let i=0;i<10;i++){const d=[2,3,4][rnd(3)],nm={2:"Half",3:"A third",4:"A quarter"}[d],q=1+rnd(10);numR({prompt:nm+" of "+q*d+" = ?",speak:nm+" of "+q*d+" is what?",intro:nm+" of "+q*d+" is "+q},q)}
+ if(T=="pct")for(let i=0;i<10;i++){const p=[10,20,25,50][rnd(4)],b=[20,40,60,80,100,120,200][rnd(7)],ans=b*p/100;numR({prompt:p+"% of "+b+" = ?",speak:p+" percent of "+b+" is what?",intro:p+" percent of "+b+" is "+ans},ans)}
+ if(T=="sq")for(let i=0;i<10;i++){const n=2+rnd(11);if(rnd(2))numR({prompt:n+"² = ?",speak:n+" squared is what?",intro:n+" squared is "+n*n},n*n,[n*2,n*n+n]);else numR({prompt:"√"+n*n+" = ?",speak:"What is the square root of "+n*n+"?",intro:"The square root of "+n*n+" is "+n},n)}
+ if(T=="rect")for(let i=0;i<10;i++){const a=2+rnd(11),b=2+rnd(11),ar=rnd(2)==0,ans=ar?a*b:2*(a+b);numR({prompt:(ar?"Area":"Perimeter")+" of a "+a+" by "+b+" rectangle",speak:"What is the "+(ar?"area":"perimeter")+" of a "+a+" by "+b+" rectangle?",intro:"The "+(ar?"area":"perimeter")+" is "+ans},ans,[ar?2*(a+b):a*b])}
+ if(T=="bodmas")for(let i=0;i<10;i++){const a=1+rnd(9),b=2+rnd(8),c=2+rnd(8),ans=a+b*c;numR({prompt:a+" + "+b+" × "+c+" = ?",speak:a+" plus "+b+" times "+c+" equals what?",intro:"Multiply first. The answer is "+ans},ans,[(a+b)*c])}
+ if(T=="spell")smp(l.list,10).forEach(w=>R.push({prompt:"Smash the correct spelling",speak:"Which is the correct spelling of "+w+"?",intro:w,word:w.toUpperCase(),big:"✅",bigE:1,tgt:{t:w},dis:()=>({t:misspell(w)})}));
+ if(T=="pairs")smp(l.pairs,10).forEach(([a,b])=>add({prompt:l.ask+a.toUpperCase()+"?",speak:"What is the "+l.ask.toLowerCase()+a+"?",intro:a+" and "+b,word:b.toUpperCase(),big:"⭐",bigE:1},b,l.pairs.map(x=>x[1])));
+ return R}
+
+/* ---------- scenery (from the first Mist Queen game) ---------- */
+const THEMES=[["Village","village","#4cc3ff","#d6f3ff","#5fcf5a"],["Forest","forest","#6fe0a0","#e0ffd6","#2fae5a"],["Market","market","#ffd36e","#fff1c2","#e9b64a"],["River","river","#5ab0ff","#c7f0ff","#4fd0c0"],["Snow","snow","#9fd8ff","#f0faff","#ffffff"],["Cave","cave","#6f5be0","#b9a8ff","#7fe3ff"],["Desert","desert","#ffb86b","#ffe7b0","#f2c35c"],["Sky","sky","#4fb6ff","#d9f3ff","#ffffff"],["Castle","castle","#a77bff","#f0d9ff","#8f5fd6"],["Sunset","village","#ff9f6e","#ffe0a8","#6ec84f"]];
+let t=0;
+const rep=(cx,p,w,f)=>{const o=-((cx*p)%w);for(let i=-1;i<W/w+2;i++)f(o+i*w,i)};
+const tree=(x,y,h,c)=>{g.fillStyle="#7a4a2a";fr(x-3,y-h*.3,6,h*.3);g.fillStyle=c;tri(x-h*.32,y-h*.25,x,y-h,x+h*.32,y-h*.25);tri(x-h*.26,y-h*.5,x,y-h*1.15,x+h*.26,y-h*.5)};
+const M={
+hill(c,cx){g.globalAlpha=.5;g.fillStyle=c;rep(cx,.15,320,o=>el(o+160,GY+30,210,110));g.globalAlpha=1;rep(cx,.4,120,(o,i)=>tree(o+50,GY,70+(i&1)*25,"#2fae44"))},
+village(c,cx){M.hill(c,cx);rep(cx,.5,230,(o,i)=>{g.fillStyle="#fff1d6";fr(o+40,GY-46,70,46);g.fillStyle=["#ff5d73","#ffb703","#3a86ff"][((i%3)+3)%3];tri(o+32,GY-46,o+75,GY-86,o+118,GY-46);g.fillStyle="#8a5a2c";fr(o+65,GY-26,18,26);g.fillStyle="#7fd6ff";fr(o+92,GY-34,12,12)})},
+forest(c,cx){g.fillStyle="rgba(255,255,200,.25)";rep(cx,.1,160,o=>tri(o+60,0,o+20,GY,o+120,GY));rep(cx,.3,80,(o,i)=>tree(o+40,GY,150+(i%3)*20,"#1f9d55"));rep(cx,.55,100,(o,i)=>tree(o+30,GY,110+(i%2)*30,"#3ed27a"))},
+market(c,cx){g.fillStyle="#fff7";ci(400,70,40);rep(cx,.5,210,(o,i)=>{g.fillStyle="#8a5a2c";fr(o+30,GY-70,5,70);fr(o+140,GY-70,5,70);for(let k=0;k<6;k++){g.fillStyle=k%2?"#fff":"#ff4d6d";fr(o+30+k*19,GY-80,19,20)}g.fillStyle="#d9902f";fr(o+45,GY-26,80,26);g.fillStyle=["#e63946","#ffd166","#06d6a0"][((i%3)+3)%3];ci(o+60,GY-34,8);ci(o+100,GY-34,8)});rep(cx,.5,40,(o,i)=>{g.fillStyle=["#ff4d6d","#ffd166","#4cc9f0"][((i%3)+3)%3];tri(o,40+sn(i)*3,o+20,40,o+10,58)})},
+river(c,cx){M.hill(c,cx);g.save();g.shadowColor="#6ff";g.shadowBlur=24;g.fillStyle="#30dcff";fr(0,GY-34,W,34);g.restore();g.fillStyle="#fffa";rep(cx,.9,70,(o,i)=>el(o+20+sn(t*2+i)*8,GY-20+(i%3)*8,16,3))},
+snow(c,cx){rep(cx,.2,300,(o,i)=>{g.fillStyle="#bcd8ff";tri(o,GY,o+150,70+(i&1)*40,o+300,GY);g.fillStyle="#fff";tri(o+110,110+(i&1)*40,o+150,70+(i&1)*40,o+190,110+(i&1)*40)});g.fillStyle="#fff";for(let i=0;i<40;i++)ci((i*97+t*30)%W,(i*53+t*50)%GY,2)},
+desert(c,cx){g.fillStyle="#fff8";ci(380,80,48);g.fillStyle="#e0a43c";rep(cx,.3,420,o=>tri(o+120,GY,o+210,GY-110,o+300,GY));g.fillStyle="#f6c76a";rep(cx,.25,340,o=>el(o+170,GY+40,230,90))},
+cave(c,cx){rep(cx,.3,90,(o,i)=>{g.fillStyle=["#ff6ad5","#6af0ff","#b28dff"][((i%3)+3)%3];g.globalAlpha=.85;tri(o,GY,o+20,GY-60-(i%3)*30,o+45,GY);tri(o+10,0,o+30,50+(i%4)*15,o+60,0);g.globalAlpha=1})},
+sky(c,cx){g.fillStyle="#fff";rep(cx,.15,260,(o,i)=>{el(o+80,70+(i&1)*30,70,22);el(o+130,60+(i&1)*30,50,22)});rep(cx,.45,300,(o,i)=>{g.fillStyle="#9a6a3a";tri(o+60,GY-110,o+110,GY-60,o+160,GY-110);g.fillStyle="#4ad66d";el(o+110,GY-112,56,10);tree(o+110,GY-112,50,"#1f9d55")})},
+castle(c,cx){rep(cx,.3,360,(o,i)=>{g.fillStyle="#5f35b0";fr(o+40,GY-120,60,120);fr(o+240,GY-150,60,150);fr(o+100,GY-80,140,80);g.fillStyle="#ff5fa2";tri(o+30,GY-120,o+70,GY-180,o+110,GY-120);tri(o+230,GY-150,o+270,GY-215,o+310,GY-150);g.fillStyle="#ffe14d";fr(o+62,GY-100,12,18);fr(o+262,GY-130,12,18);fr(o+160,GY-60,14,20);g.fillStyle="#ff8800";fr(o+270,GY-230,3,18);tri(o+273,GY-230,o+295,GY-224,o+273,GY-216)})}};
+function bg(Th,cx){const gr=g.createLinearGradient(0,0,0,GY);gr.addColorStop(0,Th[2]);gr.addColorStop(1,Th[3]);g.fillStyle=gr;fr(0,0,W,H);M[Th[1]](Th[4],cx);g.fillStyle=Th[4];fr(0,GY,W,H-GY);g.fillStyle="rgba(0,0,0,.12)";fr(0,GY+16,W,H);g.fillStyle="rgba(255,255,255,.35)";rep(cx,1,48,o=>{tri(o,GY,o+6,GY-8,o+12,GY)})}
+const KAEL={skin:"#ffd6b0",hair:"#8a3ffc",cloth:"#19c5b3",cape:"#ff4f7b",pants:"#5a3fb0"};
+function person(o,px,py,s,dir,tt,a){g.save();g.translate(px,py);g.scale(s*dir,s);const w=a.w?sn(tt*13):0;
+ if(o.cape){g.fillStyle=o.cape;g.beginPath();g.moveTo(-5,-44);g.quadraticCurveTo(-28-(a.w?10:0)+sn(tt*7)*4,-26,-22+sn(tt*8)*5,-4+sn(tt*6)*3);g.lineTo(-3,-14);g.fill()}
+ g.lineCap="round";g.lineWidth=7;g.strokeStyle=o.pants;const lg=q=>{g.beginPath();g.moveTo(0,-18);g.lineTo(sn(q)*13,-18+Math.cos(q)*17);g.stroke();g.fillStyle="#6b3a1e";ci(sn(q)*13,-1,4)};
+ g.save();g.translate(-3,0);lg(a.air?.9:w*.7);g.restore();lg(a.air?-.4:-w*.7);
+ g.fillStyle=o.cloth;g.beginPath();g.moveTo(-10,-46);g.lineTo(10,-46);g.lineTo(14,-16);g.lineTo(-14,-16);g.closePath();g.fill();g.fillStyle="rgba(255,255,255,.4)";fr(-10,-32,20,4);
+ g.strokeStyle=o.skin;g.lineWidth=5;g.beginPath();g.moveTo(6,-42);
+ if(a.atk){g.lineTo(24,-42);g.stroke();g.save();g.translate(24,-42);g.rotate(-1.4+a.atk*2.6);g.strokeStyle="#e8f6ff";g.lineWidth=5;g.beginPath();g.moveTo(0,0);g.lineTo(34,0);g.stroke();g.strokeStyle="#ffd23f";g.lineWidth=3;g.beginPath();g.moveTo(0,-6);g.lineTo(0,6);g.stroke();g.restore();g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=4;g.beginPath();g.arc(24,-42,38,-1.4,-1.4+a.atk*2.6);g.stroke()}
+ else{g.lineTo(6+w*9,-26);g.stroke()}
+ g.fillStyle=o.hair;g.beginPath();g.ellipse(-4,-50,13,15,0,0,7);g.fill();g.beginPath();g.moveTo(-12,-56);g.quadraticCurveTo(-26+sn(tt*5)*4,-38,-17+sn(tt*6)*5,-22);g.lineTo(-3,-44);g.fill();
+ g.fillStyle=o.skin;ci(0,-54,12.5);g.fillStyle=o.hair;g.beginPath();g.arc(0,-56,13.5,Math.PI*1.02,Math.PI*1.98);g.lineTo(8,-60);g.fill();
+ g.fillStyle="#2b1b3a";if((tt%3.4)<.12){fr(0,-54,5,2);fr(7,-54,5,2)}else{el(3,-54,2.3,3.3);el(10,-54,2.3,3.3);g.fillStyle="#fff";ci(3.8,-55.5,1);ci(10.8,-55.5,1)}
+ g.fillStyle="rgba(255,100,130,.55)";ci(8,-48,2.8);g.strokeStyle="#a0334f";g.lineWidth=1.6;g.beginPath();g.arc(7,-48,3.2,.2,2.9);g.stroke();
+ g.restore()}
+
+/* ---------- game state ---------- */
+let state="menu",LI=0,rounds=[],idx=0,E=[],PR=[],FX=[],spell=null,P={x:60,y:GY,dir:1,atk:0,on:1,vx:0,vy:0},LEN=2000,cam=0,mist=0,msg=null,keys={},aid=0,mj=0,last=0,en=100,warn=0,theme=THEMES[0];
+const COLS=["#ff5d73","#ffa62b","#2de2c9","#7b6bff","#ff7ad9","#4cc3ff"];
+function ent(it,x,k){const r=34;let hw=r,fs=r*(it.t.length>2?.8:it.t.length>1?1:1.2);
+ if(!it.e&&!it.col&&it.t.length>3){fs=r*.78;g.font=`900 ${fs}px ui-rounded,system-ui`;let w=g.measureText(it.t).width;const mx=170;if(w>mx){fs*=mx/w;w=mx}hw=Math.max(r,w/2+r*.45)}
+ const cy=k%3==2?GY-128:GY-48;return{x,bx:x,cy,sx:x,sy:cy,r,hw,fs,t:it.t,e:it.e,col:it.col,c:COLS[rnd(COLS.length)],ph:Math.random()*6,dr:10+rnd(14),sh:0,stun:0,ha:0}}
+const due=()=>rounds[idx].tgt;
+function startLevel(i){ac();LI=i;rounds=build(LEVELS[i]);idx=0;mist=0;theme=THEMES[i%THEMES.length];
+ const SP=230;LEN=Math.max(1800,560+rounds.length*SP);P={x:60,y:GY,vx:0,vy:0,dir:1,atk:0,on:1};E=[];PR=[];FX=[];en=100;keys={};
+ rounds.forEach((r,k)=>{const x=520+k*SP;E.push(ent(r.tgt,x,k));let d,n=0;do d=r.dis();while(d.t===r.tgt.t&&++n<60);E.push(ent(d,x+SP/2+rnd(50)-25,k+1))});
+ $("ov").hidden=true;newRound();msg={t:"Run ▶ and smash the shining one!",l:4,s:18}}
+function newRound(){spell=null;const r=rounds[idx];$("prompt").textContent=r.prompt;$("prog").textContent=LEVELS[LI].name+"  "+(idx+1)+" / "+rounds.length;state="play";
+ if(!E.some(e=>e.t===r.tgt.t))E.push(ent(r.tgt,Math.min(LEN,P.x+300),0));setTimeout(()=>{if(state=="play"&&rounds[idx]===r)say(r.speak)},250)}
+function boom(x,y,c,n){for(let i=0;i<n;i++)FX.push({x,y,vx:(Math.random()-.5)*340,vy:-Math.random()*300,l:.8,c,s:3+Math.random()*3})}
+function smash(e){if(e.stun>0)return;
+ if(e.t===due().t){E.splice(E.indexOf(e),1);sfx.good();mj=1.4;boom(e.sx,e.sy,"#ffc83d",26);boom(e.sx,e.sy,"#2de2c9",16);keys={};startSpell(rounds[idx])}
+ else{e.stun=.5;e.sh=.4;e.bx+=P.dir*55;mist++;sfx.bad();boom(e.sx,e.sy,"#ffffff",10);msg={t:"Try again!",l:1,s:28};if(warn<=t){say("Oops, try again!",null,.9);warn=t+2}}}
+function upd(dt){const m=(keys.r?1:0)-(keys.l?1:0);P.vx=m*200;if(m)P.dir=m;
+ if(keys.jt>t&&P.on){P.vy=-560;P.on=0;keys.jt=0;sfx.jump()}
+ if(keys.at>t&&P.atk<=0){P.atk=.28;aid++;keys.at=0;sfx.swing()}
+ if(keys.mt>t&&en>=20){en-=20;PR.push({x:P.x+P.dir*30,y:P.y-40,vx:P.dir*460,l:1.1});boom(P.x,P.y-40,"#6af0ff",10);keys.mt=0;sfx.mist()}
+ P.vy+=1500*dt;P.x=cl(P.x+P.vx*dt,20,LEN+60);P.y+=P.vy*dt;P.on=0;if(P.y>=GY){P.y=GY;P.vy=0;P.on=1}
+ P.atk=Math.max(0,P.atk-dt);en=Math.min(100,en+10*dt);cam=cl(P.x-W*.4,0,Math.max(0,LEN+120-W));
+ for(const e of E.slice()){e.sh=Math.max(0,e.sh-dt);e.stun=Math.max(0,e.stun-dt);e.sx=e.bx+sn(t*1.2+e.ph)*e.dr;e.sy=e.cy+sn(t*3+e.ph)*5;
+  if(P.atk>0&&e.ha!=aid){const dx=(e.sx-P.x)*P.dir,dy=(P.y-34)-e.sy;if(dx>-14&&dx<86+e.hw&&Math.abs(dy)<64){e.ha=aid;smash(e);if(state!="play")break}}}
+ if(state=="play")PR.forEach(p=>{p.x+=p.vx*dt;p.l-=dt;for(const e of E.slice()){if(p.l>0&&Math.abs(p.x-e.sx)<e.hw+12&&Math.abs(p.y-e.sy)<e.r+16){p.l=0;smash(e);break}}});PR=PR.filter(p=>p.l>0);
+ if(state=="play"&&!E.some(e=>e.t===due().t))E.push(ent(due(),Math.min(LEN,P.x+300),0))}
+
+/* ---------- spelling moment ---------- */
+function startSpell(r){state="spell";const s=spell={r,shown:0,done:false,t:0},live=()=>spell===s&&!s.done,ch=[...r.word];
+ const Ls=ch.map((c,i)=>/[A-Z]/.test(c)?i:-1).filter(i=>i>=0);
+ const after=()=>{if(live())setTimeout(()=>{if(live())finishRound()},550)};
+ const step=k=>{if(!live())return;if(k>=Ls.length){s.shown=ch.length;say(r.word.toLowerCase(),after);return}s.shown=Ls[k]+1;tone(660+k*40,.15,"triangle",.1);say(ch[Ls[k]],()=>step(k+1),.95)};
+ say(r.intro,()=>{if(!live())return;if(Ls.length)step(0);else after()})}
+function finishRound(){spell=null;idx++;if(idx>=rounds.length)finishLevel();else newRound()}
+function finishLevel(){state="done";sfx.win();const st=mist<=2?3:mist<=6?2:1;SAVE[LI]=Math.max(SAVE[LI]||0,st);saveP();mj=3;
+ for(let i=0;i<70;i++)FX.push({x:cam+Math.random()*W,y:-10,vx:(Math.random()-.5)*80,vy:Math.random()*120,l:3,c:COLS[rnd(6)],s:5+Math.random()*5});
+ const o=$("ov");o.hidden=false;
+ o.innerHTML=`<div class="res"><h1>Well done!</h1><div class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div><p class="sub">${LEVELS[LI].name} complete</p>
+ ${LI<LEVELS.length-1?'<button class="big" id="nx">Next level</button>':""}<button class="big o" id="rp">Play again</button><button class="big g" id="mn">All levels</button></div>`;
+ if($("nx"))$("nx").onclick=()=>startLevel(LI+1);$("rp").onclick=()=>startLevel(LI);$("mn").onclick=menu;say(PRAISE[rnd(PRAISE.length)])}
+
+/* ---------- menu and buttons ---------- */
+function menu(){state="menu";if("speechSynthesis" in window)speechSynthesis.cancel();$("prompt").textContent="Pick a level";$("prog").textContent="";const o=$("ov");o.hidden=false;
+ let h='<h1>Mist Queen</h1><p class="sub">Run, jump and smash the right answer.<br>Hear it. Spell it. Pick a class to start.</p>',gr="";
+ LEVELS.forEach((l,i)=>{if(l.g!=gr){if(gr)h+="</div>";gr=l.g;h+=`<div class="grp" style="color:${GC[gr]}">${gr}</div><div class="grid">`}
+  h+=`<button class="lv" style="--c:${GC[gr]}" data-i="${i}"><span class="ic">${l.ic}</span><b>${l.name}</b><small>${l.sub}</small><span class="st">${"⭐".repeat(SAVE[i]||0)}${"☆".repeat(3-(SAVE[i]||0))}</span></button>`});
+ o.innerHTML=h+"</div>";o.querySelectorAll(".lv").forEach(b=>b.onclick=()=>startLevel(+b.dataset.i));o.scrollTop=0}
+$("back").onclick=()=>{if(spell)spell.done=true;spell=null;menu()};
+$("bs").onclick=()=>{noSound=!noSound;$("bs").textContent=noSound?"🔇":"🔊";if(noSound&&"speechSynthesis" in window)speechSynthesis.cancel()};
+$("bm").onclick=()=>{noMusic=!noMusic;$("bm").style.opacity=noMusic?.4:1};
+$("prompt").onclick=()=>{if(state=="play")say(rounds[idx].speak)};
+cv.addEventListener("pointerdown",()=>{ac();if(state=="spell"&&spell&&spell.t>.6){spell.done=true;if("speechSynthesis" in window)speechSynthesis.cancel();finishRound()}});
+const K0={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"},KP={ArrowUp:"jt",KeyW:"jt",Space:"jt",KeyZ:"at",KeyJ:"at",KeyX:"mt",KeyK:"mt"};
+addEventListener("keydown",e=>{ac();if(K0[e.code])keys[K0[e.code]]=1;if(KP[e.code]){keys[KP[e.code]]=t+.18;e.preventDefault()}});
+addEventListener("keyup",e=>{if(K0[e.code])keys[K0[e.code]]=0});
+document.querySelectorAll(".b").forEach(b=>{const k=b.dataset.k,pk={j:"jt",a:"at",m:"mt"}[k];b.addEventListener("pointerdown",e=>{e.preventDefault();ac();pk?keys[pk]=t+.18:keys[k]=1});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{if(!pk)keys[k]=0}))});
+
+/* ---------- drawing ---------- */
+function drawEnt(e){const due_=state=="play"&&e.t===due().t,x=e.sx+(e.sh>0?sn(t*60)*4:0),y=e.sy,r=e.r,hw=e.hw;
+ g.fillStyle="rgba(0,0,0,.18)";el(x,GY+4,hw*.9,6);g.save();g.translate(x,y);
+ g.fillStyle="#3b2a8f";const fw=sn(t*8+e.ph)*3;el(-r*.4,r+4+fw,9,5);el(r*.4,r+4-fw,9,5);
+ g.shadowColor=due_?"#fff27a":e.c;g.shadowBlur=due_?30:12;g.fillStyle=due_?"#ffd23f":e.c;g.beginPath();if(hw>r)rr(-hw,-r,hw*2,r*2,r);else g.arc(0,0,r,0,7);g.fill();g.shadowBlur=0;
+ g.fillStyle="#fff";if(hw>r)rr(-hw+5,-r+5,hw*2-10,r*2-10,r-5);else{g.beginPath();g.arc(0,0,r*.86,0,7)}g.fill();
+ g.textAlign="center";g.textBaseline="middle";
+ if(e.col){g.fillStyle=e.t;g.beginPath();g.arc(0,2,r*.62,0,7);g.fill();g.fillStyle="#ffffff88";g.beginPath();g.ellipse(-r*.22,-r*.2,r*.18,r*.1,-.6,0,7);g.fill()}
+ else if(e.e){g.font=`${r*1.05}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;g.fillText(e.t,0,4)}
+ else{g.fillStyle="#1d1450";g.font=`900 ${e.fs}px ui-rounded,system-ui,sans-serif`;g.fillText(e.t,0,5)}
+ g.fillStyle="#1d1450";if(!e.col){ci(-r*.3,-r*.62,2.6);ci(r*.3,-r*.62,2.6)}g.restore();
+ if(due_){g.fillStyle="#ffd23f";const by=y-r-22+sn(t*8)*5;tri(x-9,by,x+9,by,x,by+14)}}
+function drawSpell(){const r=spell.r,ch=[...r.word];g.fillStyle="#1d1450ea";fr(0,0,W,H);g.textAlign="center";g.textBaseline="middle";
+ const bs=Math.min(44,(W-24)/Math.max(ch.length,5)),cy=H*.66,bob=sn(t*4)*5;
+ if(r.bigCol){g.fillStyle=r.bigCol;ci(W/2,H*.32+bob,58)}
+ else{g.font=r.bigE?`${W*.24}px system-ui,"Apple Color Emoji",sans-serif`:`900 ${W*.26}px ui-rounded,system-ui,sans-serif`;g.fillStyle="#ffc83d";g.fillText(r.big,W/2,H*.32+bob)}
+ g.fillStyle="#ffffff99";g.font="600 12px ui-rounded,system-ui";g.fillText("tap to skip",W/2,H-14);
+ if(!r.word){g.fillStyle="#fff";g.font="800 20px ui-rounded,system-ui";g.fillText(r.intro,W/2,cy);return}
+ const x0=W/2-ch.length*bs*.5;ch.forEach((c,i)=>{const x=x0+i*bs+bs/2;if(c==" "||c=="-"){if(i<spell.shown&&c=="-"){g.fillStyle="#fff";g.font=`900 ${bs*.7}px ui-rounded,system-ui`;g.fillText("-",x,cy)}return}
+  g.fillStyle=i<spell.shown?COLS[i%6]:"#ffffff22";rr(x-bs*.44,cy-bs*.5,bs*.88,bs,8);g.fill();
+  if(i<spell.shown){g.fillStyle="#fff";g.font=`900 ${bs*.7}px ui-rounded,system-ui`;g.fillText(c,x,cy+2)}})}
+function draw(){if(state=="menu"){bg(theme,t*25);return}
+ bg(theme,cam);g.save();g.translate(-cam,0);
+ g.save();g.translate(LEN+40,GY);g.shadowColor="#ffe14d";g.shadowBlur=24;g.fillStyle="#ffe14d88";el(0,-50,22*(1+.08*sn(t*5)),50);g.restore();
+ E.forEach(drawEnt);
+ person(KAEL,P.x,P.y,1.1,P.dir,t,{w:Math.abs(P.vx)>1&&P.on,air:!P.on,atk:P.atk>0?1-P.atk/.28+.01:0});
+ PR.forEach(p=>{g.save();g.shadowColor="#6ff";g.shadowBlur=20;g.fillStyle="#9af6ff";ci(p.x,p.y,12+sn(t*30)*3);g.fillStyle="#fff";ci(p.x,p.y,5);g.restore()});
+ FX.forEach(f=>{g.globalAlpha=Math.max(0,f.l*1.6);g.fillStyle=f.c;ci(f.x,f.y,f.s)});g.globalAlpha=1;g.restore();
+ g.fillStyle="#0005";rr(8,8,104,16,8);g.fill();g.fillStyle="#6af0ff";rr(10,10,100*en/100,12,6);g.fill();g.fillStyle="#fff";g.font="800 10px system-ui";g.textAlign="left";g.textBaseline="middle";g.fillText("MIST",16,16);
+ if(msg){g.globalAlpha=cl(msg.l*2,0,1);g.fillStyle="#fff";g.strokeStyle="#3b2a8f";g.lineWidth=5;g.textAlign="center";g.textBaseline="middle";g.font=`900 ${msg.s||28}px ui-rounded,system-ui`;g.strokeText(msg.t,W/2,H*.3);g.fillText(msg.t,W/2,H*.3);g.globalAlpha=1}
+ if(state=="spell"&&spell)drawSpell()}
+
+/* ---------- main loop ---------- */
+function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;t+=dt;mj=Math.max(0,mj-dt);
+ if(state=="play")upd(dt);if(spell)spell.t+=dt;if(msg){msg.l-=dt;if(msg.l<=0)msg=null}
+ FX.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt;f.l-=dt});FX=FX.filter(f=>f.l>0);
+ draw();requestAnimationFrame(loop)}
+menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
